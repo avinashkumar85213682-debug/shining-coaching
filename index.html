@@ -1,44 +1,924 @@
-<!-- ... existing code ... -->
-                    <div class="stat-pill-card" style="background:var(--amber-soft); border-color:#fde68a;">
-                        <div class="kpi-label" style="color:#b45309;">Pending Due (बकाया)</div>
-                        <div id="classDetailPendingFee" style="font-size:1.25rem; font-weight:800; color:#b45309; margin-top:4px;">₹0</div>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAVITRI INSTITUTE — Student, Teacher ID Card, Exam Rank &amp; Management Portal</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-soft: #eef2ff;
+            --emerald: #059669;
+            --emerald-dark: #047857;
+            --emerald-soft: #ecfdf5;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --purple: #7c3aed;
+            --purple-soft: #f5f3ff;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 16px 32px -8px rgba(15, 23, 42, 0.14);
+            --radius-lg: 16px;
+            --radius-xl: 22px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+        button, input, select, textarea { font-family: inherit; }
+        button { cursor: pointer; border: none; background: none; }
+        .hidden { display: none !important; }
+        .container { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+
+        /* HEADER */
+        .app-header {
+            position: sticky; top: 0; z-index: 40;
+            background: rgba(255, 255, 255, 0.97);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .header-inner {
+            display: flex; flex-wrap: wrap; align-items: center;
+            justify-content: space-between; gap: 10px; padding: 11px 0;
+        }
+        .brand-box { display: flex; align-items: center; gap: 11px; cursor: pointer; }
+        .brand-icon {
+            width: 44px; height: 44px; border-radius: 13px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; overflow: hidden;
+        }
+        .brand-title { font-size: 1.08rem; font-weight: 800; color: var(--text-main); }
+        .brand-subtitle { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+        .edit-icon-btn {
+            padding: 4px 7px; border-radius: 6px; color: var(--text-muted);
+            background: var(--bg-subtle); display: inline-flex; align-items: center;
+        }
+        .nav-tabs {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+            background: #f1f5f9; padding: 4px; border-radius: 14px; border: 1px solid var(--border-color);
+        }
+        .nav-btn {
+            padding: 7px 11px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+            color: var(--text-secondary); display: inline-flex; align-items: center; gap: 5px;
+        }
+        .nav-btn.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+        .pill-count {
+            font-size: 0.68rem; padding: 1px 7px; border-radius: 999px;
+            background: #e2e8f0; color: #334155; font-weight: 700;
+        }
+        .pill-count.amber { background: #fef3c7; color: #92400e; }
+        .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+        /* BUTTONS & BADGES */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 14px; border-radius: 11px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+        }
+        .btn-sm { padding: 6px 11px; font-size: 0.74rem; border-radius: 9px; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-emerald { background: var(--emerald); color: #fff; }
+        .btn-purple { background: var(--purple); color: #fff; }
+        .btn-amber { background: var(--amber); color: #fff; }
+        .btn-soft { background: #f1f5f9; color: #334155; border: 1px solid var(--border-color); }
+        .btn-soft-indigo { background: var(--primary-soft); color: var(--primary); border: 1px solid #c7d2fe; }
+        .btn-soft-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #a7f3d0; }
+        .btn-danger-ghost { color: var(--rose); background: transparent; }
+        .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+        .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #a7f3d0; }
+        .badge-amber { background: var(--amber-soft); color: #b45309; border: 1px solid #fde68a; }
+        .badge-indigo { background: var(--primary-soft); color: var(--primary); }
+        .badge-purple { background: var(--purple-soft); color: var(--purple); }
+        .badge-rose { background: var(--rose-soft); color: var(--rose); }
+        .license-pill {
+            background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #a7f3d0;
+            padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+        }
+
+        /* BLINK ANIMATIONS FOR TOPPER & ON LEAVE */
+        @keyframes topperGoldBlink {
+            0%, 100% { background-color: #fffbeb; border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
+            50% { background-color: #fef3c7; border-color: #d97706; box-shadow: 0 0 14px rgba(245, 158, 11, 0.55); }
+        }
+        @keyframes badgePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.97); }
+        }
+        .topper-blink-card {
+            animation: topperGoldBlink 1.3s infinite ease-in-out;
+            border: 2px solid #f59e0b !important;
+        }
+        .topper-blink-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+            padding: 3px 9px; border-radius: 999px; font-size: 0.69rem; font-weight: 800;
+            animation: badgePulse 1.1s infinite ease-in-out;
+        }
+        .teacher-leave-blink-card { border: 2px solid #f43f5e !important; background: #fff1f2 !important; }
+        .teacher-leave-blink-text {
+            display: inline-flex; align-items: center; gap: 4px; background: #e11d48; color: #fff;
+            padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+            animation: badgePulse 1.1s infinite ease-in-out;
+        }
+
+        /* HERO & GRID */
+        main.container { padding-top: 20px; padding-bottom: 48px; }
+        .section-stack { display: flex; flex-direction: column; gap: 22px; }
+        .welcome-banner {
+            background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+            color: #fff; border-radius: var(--radius-xl); padding: 20px 22px; box-shadow: var(--shadow-md);
+        }
+        .quick-action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+        .quick-action-btn {
+            background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff; border-radius: 14px; padding: 11px 12px; text-align: left;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .kpi-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+            padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; align-items: center;
+            justify-content: space-between; gap: 10px;
+        }
+        .kpi-card.clickable { cursor: pointer; }
+        .kpi-label { font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); }
+        .kpi-value { font-size: 1.4rem; font-weight: 800; margin-top: 3px; }
+        .kpi-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+        .kpi-icon {
+            width: 42px; height: 42px; border-radius: 13px; display: flex;
+            align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.2rem;
+        }
+        .section-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .section-title { font-size: 1.08rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .title-accent { width: 6px; height: 20px; border-radius: 99px; background: var(--primary); display: inline-block; }
+        .section-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+        .class-square-row-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+        .class-square-card {
+            border-radius: var(--radius-xl); padding: 15px; color: #fff;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+            cursor: pointer; box-shadow: var(--shadow-md); transition: transform 0.2s ease;
+        }
+        .class-square-card:hover { transform: translateY(-4px); }
+        .grad-7th { background: linear-gradient(135deg, #3b82f6, #4338ca); }
+        .grad-8th { background: linear-gradient(135deg, #10b981, #0f766e); }
+        .grad-9th { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+        .grad-10th { background: linear-gradient(135deg, #f43f5e, #db2777); }
+        .grad-11th { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .grad-12th { background: linear-gradient(135deg, #06b6d4, #0369a1); }
+        .sq-top { display: flex; align-items: center; justify-content: space-between; }
+        .sq-pill { background: rgba(255, 255, 255, 0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; }
+        .sq-title { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+        .sq-bottom { display: flex; align-items: flex-end; justify-content: space-between; }
+        .sq-arrow { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+
+        .batch-switcher-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+            background: #fff; border: 1px solid var(--border-color); border-radius: 15px; padding: 10px 14px;
+        }
+        .wing-btn, .section-btn {
+            padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 800;
+            border: 1.5px solid var(--border-color); background: #f8fafc; color: var(--text-secondary);
+        }
+        .wing-btn.active-all { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .wing-btn.active-boys { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .wing-btn.active-girls { background: #db2777; color: #fff; border-color: #db2777; }
+        .section-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+        .panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .table-wrap { overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+        .data-table th, .data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border-color); text-align: left; }
+        .data-table th { background: var(--bg-subtle); font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted); }
+        .data-table tbody tr { cursor: pointer; }
+        .data-table tbody tr:hover { background: #f8fafc; }
+        .data-table tfoot td { background: #f1f5f9; font-weight: 800; }
+        .text-center { text-align: center !important; }
+        .text-right { text-align: right !important; }
+        .progress-track { flex: 1; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--emerald); }
+
+        .salary-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px 18px; }
+        .mini-stat-box, .stat-pill-card { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 13px; padding: 12px 14px; }
+        .toolbar-bar {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+            padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .class-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .class-pill-btn { padding: 6px 11px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; background: #f1f5f9; color: var(--text-secondary); }
+        .class-pill-btn.active { background: var(--primary); color: #fff; }
+        .fee-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .fee-quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .input-control { padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: var(--text-main); font-size: 0.84rem; outline: none; }
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .entity-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+            padding: 15px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; cursor: pointer;
+        }
+        .entity-card:hover { border-color: #a5b4fc; box-shadow: var(--shadow-md); }
+        .avatar-box {
+            width: 48px; height: 48px; border-radius: 13px; background: var(--primary-soft); color: var(--primary);
+            font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
+        }
+        .avatar-box.purple { background: var(--purple-soft); color: var(--purple); }
+        .info-list { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--text-secondary); }
+        .info-row { display: flex; justify-content: space-between; gap: 8px; }
+        .info-row span:last-child { font-weight: 700; color: var(--text-main); text-align: right; }
+        .card-footer { padding-top: 9px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+        /* MODALS & TOASTS */
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.58);
+            display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+        }
+        .modal-card { background: #fff; border-radius: var(--radius-xl); width: 100%; max-width: 650px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+        .modal-card.sm { max-width: 450px; }
+        .modal-hero { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; padding: 18px 20px; position: relative; }
+        .modal-hero.purple { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+        .modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); color: #fff; font-weight: 800; }
+        .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 13px; }
+        .bio-grid, .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px; }
+        .bio-item, .form-group { display: flex; flex-direction: column; gap: 3px; }
+        .bio-item.full, .form-group.full { grid-column: 1 / -1; }
+        .bio-item label, .form-group label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+        .bio-item span { font-size: 0.85rem; font-weight: 700; color: var(--text-main); background: var(--bg-subtle); padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-color); }
+        .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+        .toast-item { background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-lg); }
+        .toast-item.error { background: var(--rose); }
+
+        @media (max-width: 1024px) {
+            .kpi-grid, .quick-action-grid, .salary-summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .class-square-row-6 { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .kpi-grid, .quick-action-grid, .cards-grid, .bio-grid, .form-grid, .fee-quad, .salary-summary-grid, .fee-trio { grid-template-columns: 1fr; }
+            .class-square-row-6 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+            #printableReceiptArea { position: fixed; left: 0; top: 0; width: 100%; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="container">
+            <div class="header-inner">
+                <div class="brand-box" onclick="switchView('dashboard')">
+                    <div class="brand-icon">
+                        <img id="headerLogoImg" class="hidden" style="width:100%; height:100%; object-fit:cover;" alt="Logo">
+                        <span id="headerDefaultSvg" style="font-size:1.35rem;">🏛️</span>
+                    </div>
+                    <div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <h1 id="instituteTitleDisplay" class="brand-title">SAVITRI INSTITUTE</h1>
+                            <span id="headerLicenseBadge" class="license-pill">✓ Commercial Pro</span>
+                            <button type="button" class="edit-icon-btn" onclick="event.stopPropagation(); openInstituteEditModal()" title="Edit Institute Details">✏️</button>
+                        </div>
+                        <p id="instituteSubtitleDisplay" class="brand-subtitle">Class 7th to 12th • Auto ID Card, Test Papers, Rank &amp; Management</p>
                     </div>
                 </div>
 
-                <!-- CLASS-WISE TEST PAPERS & MARKS PANEL (DIRECTLY INSIDE OPENED CLASS) -->
-                <div class="panel" style="padding:16px 18px; border:1.5px solid #c7d2fe; background:linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);">
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
-                        <div>
-                            <h3 class="section-title" style="font-size:1rem;">📝 Class <span class="dyn-cls-lbl">7th</span> Test Papers &amp; Rank (इस कक्षा के टेस्ट पेपर)</h3>
-                            <p class="section-desc">इस कक्षा में लिए गए सभी टेस्ट पेपर देखें या नया टेस्ट पेपर व नंबर जोड़ें (अच्छे नंबर लाने वाले छात्रों का नाम Blink करेगा ✨)</p>
-                        </div>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                            <span id="classInlineTestCountBadge" class="badge badge-indigo">0 Test Papers</span>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="openAddExamModalForCurrentClass()">+ Add Class <span class="dyn-cls-lbl">7th</span> Test Paper</button>
-                            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openClassLeaderboardFullView()">🏆 Full Rank Table</button>
-                        </div>
+                <nav class="nav-tabs">
+                    <button type="button" id="nav-dashboard" class="nav-btn active" onclick="switchView('dashboard')">🏠 Home</button>
+                    <button type="button" id="nav-teachers" class="nav-btn" onclick="switchView('teachers')">👨‍🏫 Teachers <span id="nav-teacher-count" class="pill-count">5</span></button>
+                    <button type="button" id="nav-attendance" class="nav-btn" onclick="switchView('attendance')">📋 हाजिरी</button>
+                    <button type="button" id="nav-exams" class="nav-btn" onclick="switchView('exams')">📝 Test &amp; Rank</button>
+                    <button type="button" id="nav-reminders" class="nav-btn" onclick="switchView('reminders')">🔔 Reminders <span id="nav-due-count" class="pill-count amber">0</span></button>
+                    <button type="button" id="nav-expenses" class="nav-btn" onclick="switchView('expenses')">💸 खर्च</button>
+                    <button type="button" id="nav-excel" class="nav-btn" onclick="switchView('excel')">📊 Excel/CSV</button>
+                    <button type="button" id="nav-whitelabel" class="nav-btn" onclick="switchView('whitelabel')">🏷 Branding</button>
+                </nav>
+
+                <div class="header-actions">
+                    <button type="button" id="cloudSyncHeaderBtn" class="btn btn-soft-emerald btn-sm" onclick="openCloudSyncModal()">☁️ Live Sync: savitri26</button>
+                    <button type="button" class="btn btn-soft btn-sm" onclick="exportBackupJSON()">⬇ Backup</button>
+                    <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                        ⬆ Restore
+                        <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN VIEWS -->
+    <main class="container">
+        <!-- VIEW 1: DASHBOARD -->
+        <div id="view-dashboard" class="section-stack">
+            <div class="welcome-banner">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                        <span style="font-size:0.7rem; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px;">✨ SAVITRI INSTITUTE DIGITAL OFFICE</span>
+                        <h2 id="heroWelcomeHeading" style="font-size:1.25rem; font-weight:800; margin-top:6px;">स्वागत है! SAVITRI INSTITUTE का पूरा हिसाब एक ही स्क्रीन पर</h2>
+                        <p style="font-size:0.78rem; opacity:0.9;">Auto ID Card + Photo Change • Direct Call • Class-wise Test Papers &amp; Topper Blink Rank</p>
                     </div>
-                    <div id="classInlineTestPapersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px;"></div>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="openCloudSyncModal()">📲 Share Live Link</button>
+                </div>
+                <div class="quick-action-grid">
+                    <button type="button" class="quick-action-btn" onclick="openAddStudentModal('7th')">
+                        <span style="font-size:1.35rem;">🪪</span>
+                        <div><strong style="display:block; font-size:0.84rem;">1. नया एडमिशन + ID Card</strong><span style="font-size:0.7rem; opacity:0.88;">फोटो व ऑटो आईडी कार्ड बनाएं</span></div>
+                    </button>
+                    <button type="button" class="quick-action-btn" onclick="switchView('attendance')">
+                        <span style="font-size:1.35rem;">📋</span>
+                        <div><strong style="display:block; font-size:0.84rem;">2. आज की हाजिरी लगाएं</strong><span style="font-size:0.7rem; opacity:0.88;">अनुपस्थित पर WhatsApp अलर्ट</span></div>
+                    </button>
+                    <button type="button" class="quick-action-btn" onclick="switchView('exams')">
+                        <span style="font-size:1.35rem;">🏆</span>
+                        <div><strong style="display:block; font-size:0.84rem;">3. टेस्ट पेपर व टॉपर रैंक</strong><span style="font-size:0.7rem; opacity:0.88;">अच्छे नंबर पर नाम Blink ✨</span></div>
+                    </button>
+                    <button type="button" class="quick-action-btn" onclick="switchView('reminders')">
+                        <span style="font-size:1.35rem;">💬</span>
+                        <div><strong style="display:block; font-size:0.84rem;">4. बकाया फीस अलर्ट भेजें</strong><span style="font-size:0.7rem; opacity:0.88;">एक क्लिक में हिंदी रिमाइंडर</span></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI CARDS -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Total Fee Collected</div>
+                        <div id="kpi-total-collected" class="kpi-value" style="color:var(--emerald-dark);">₹0</div>
+                        <div id="kpi-collection-percent" class="kpi-sub">0% expected</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--emerald-soft); color:var(--emerald-dark);">💰</div>
+                </div>
+                <div class="kpi-card clickable" onclick="switchView('reminders')">
+                    <div>
+                        <div class="kpi-label">Pending Fee (बकाया)</div>
+                        <div id="kpi-total-pending" class="kpi-value" style="color:#b45309;">₹0</div>
+                        <div id="kpi-pending-students" class="kpi-sub">0 dues • Alert →</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--amber-soft); color:var(--amber);">⏳</div>
+                </div>
+                <div class="kpi-card clickable" onclick="switchView('attendance')">
+                    <div>
+                        <div class="kpi-label">Total Students (<span id="kpi-year-label">2026</span>)</div>
+                        <div id="kpi-total-students" class="kpi-value" style="color:var(--primary);">0</div>
+                        <div id="kpi-today-attendance" class="kpi-sub">Today Present: 0 / 0</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--primary-soft); color:var(--primary);">🎓</div>
+                </div>
+                <div class="kpi-card clickable" onclick="switchView('teachers')">
+                    <div>
+                        <div class="kpi-label">Teacher Salary Due</div>
+                        <div id="kpi-teacher-due" class="kpi-value" style="color:var(--purple);">₹0</div>
+                        <div id="kpi-total-teachers" class="kpi-sub">5 Teachers • Salary →</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--purple-soft); color:var(--purple);">👨‍🏫</div>
+                </div>
+            </div>
+
+            <!-- EXPENDITURE STRIP -->
+            <div class="panel" style="padding:16px 18px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <h3 class="section-title">💸 Institute Expenditure &amp; Net Balance (महीना और साल का कुल खर्च)</h3>
+                        <p class="section-desc">इस महीने और पूरे साल (<span id="dash-exp-year-lbl">2026</span>) का कुल खर्च और शुद्ध बचत</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-amber btn-sm" onclick="openAddExpenseModal()">+ Add Expense</button>
+                        <button type="button" class="btn btn-soft-indigo btn-sm" onclick="switchView('expenses')">Full Report →</button>
+                    </div>
+                </div>
+                <div class="salary-summary-grid" style="padding:0;">
+                    <div class="mini-stat-box" style="background:var(--rose-soft); border-color:#fecdd3;">
+                        <span class="kpi-label" style="color:var(--rose);">इस महीने का खर्च</span>
+                        <div id="kpi-month-expense" style="font-size:1.2rem; font-weight:800; color:var(--rose); margin-top:3px;">₹0</div>
+                        <div id="kpi-month-expense-sub" class="kpi-sub">Current Month</div>
+                    </div>
+                    <div class="mini-stat-box" style="background:var(--amber-soft); border-color:#fde68a;">
+                        <span class="kpi-label" style="color:#b45309;">पूरे साल का खर्च</span>
+                        <div id="kpi-year-expense" style="font-size:1.2rem; font-weight:800; color:#b45309; margin-top:3px;">₹0</div>
+                        <div id="kpi-year-expense-sub" class="kpi-sub">Yearly Expenses</div>
+                    </div>
+                    <div class="mini-stat-box" style="background:var(--purple-soft); border-color:#ddd6fe;">
+                        <span class="kpi-label" style="color:var(--purple);">कुल खर्च + टीचर भुगतान</span>
+                        <div id="kpi-total-outflow" style="font-size:1.2rem; font-weight:800; color:var(--purple); margin-top:3px;">₹0</div>
+                        <div class="kpi-sub">Expenses + Teacher Paid</div>
+                    </div>
+                    <div class="mini-stat-box" style="background:var(--emerald-soft); border-color:#a7f3d0;">
+                        <span class="kpi-label" style="color:var(--emerald-dark);">शुद्ध बचत (Net Balance)</span>
+                        <div id="kpi-net-savings" style="font-size:1.2rem; font-weight:800; color:var(--emerald-dark); margin-top:3px;">₹0</div>
+                        <div class="kpi-sub">Collected − Outflow</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLASS SELECTION (SHINING COACHING STYLE: BOYS/GIRLS + SEC A & B) -->
+            <div>
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title"><span class="title-accent"></span> Select Class (7th to 12th — Section A &amp; B)</h2>
+                        <p class="section-desc">किसी भी कक्षा (7th से 12th) को खोलें — अंदर उस कक्षा के सभी छात्र, फोटो, ID Card, Direct Call और Test Papers मिलेंगे</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-purple btn-sm" onclick="switchView('exams')">📝 All Class Test Papers</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openAddStudentModal('7th')">+ Add Student</button>
+                    </div>
                 </div>
 
-                <div class="filter-row">
-                    <input type="text" id="studentSearchInput" class="input-control" style="flex:1; min-width:220px;" placeholder="🔍 Search student by Name, Roll No, or Father's Name..." oninput="renderStudentList()">
-                    <select id="studentFeeFilter" class="input-control" onchange="renderStudentList()">
-                        <option value="all">All Fee Status</option>
-                        <option value="paid">Fully Paid Only</option>
-                        <option value="pending">Pending Dues Only</option>
-                    </select>
+                <div class="batch-switcher-bar" style="margin-bottom:10px; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span style="font-size:0.78rem; font-weight:800; color:var(--primary);">📅 ACADEMIC YEAR:</span>
+                        <div id="homeYearButtonsGroup" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                        <button type="button" class="btn btn-soft-indigo btn-sm" onclick="addNewAcademicYearPrompt()">+ Add Year</button>
+                    </div>
+                    <span id="yearWiseComparisonBadge" class="badge badge-indigo">2026: 102 Students</span>
                 </div>
 
-                <div id="studentListContainer" class="cards-grid"></div>
+                <div class="batch-switcher-bar" style="margin-bottom:14px;">
+                    <span style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">BATCH WING:</span>
+                    <button type="button" id="home-wing-all" class="wing-btn active-all" onclick="setHomeWingFilter('all')">All (Boys + Girls)</button>
+                    <button type="button" id="home-wing-Boys" class="wing-btn" onclick="setHomeWingFilter('Boys')">👦 Boys Batch</button>
+                    <button type="button" id="home-wing-Girls" class="wing-btn" onclick="setHomeWingFilter('Girls')">👧 Girls Batch</button>
+                </div>
+
+                <div id="classSquareGrid" class="class-square-row-6"></div>
+            </div>
+
+            <!-- CLASS-WISE FEE TABLE -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3 class="section-title">📊 Class-Wise Fee &amp; Section Summary (7th – 12th)</h3>
+                        <p class="section-desc">हर कक्षा के Boys/Girls, Section A व Section B और फीस कलेक्शन का पूरा हिसाब</p>
+                    </div>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="switchView('reminders')">💬 Hindi Fee Reminders</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Class &amp; Sections</th>
+                                <th class="text-center">Students</th>
+                                <th class="text-right">Expected Fee</th>
+                                <th class="text-right">Collected (जमा)</th>
+                                <th class="text-right">Pending Due</th>
+                                <th>Collection %</th>
+                                <th class="text-center">Open Section</th>
+                            </tr>
+                        </thead>
+                        <tbody id="homeFeeSummaryBody"></tbody>
+                        <tfoot id="homeFeeSummaryFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TEACHER SALARY SUMMARY -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3 class="section-title">💼 Teacher Salary &amp; Staff Summary</h3>
+                        <p class="section-desc">मासिक वेतन, भुगतान, एडवांस एवं छुट्टी स्थिति</p>
+                    </div>
+                    <button type="button" class="btn btn-purple btn-sm" onclick="switchView('teachers')">Manage Teachers →</button>
+                </div>
+                <div id="homeTeacherLeaveBanner" style="padding:0 18px;"></div>
+                <div id="homeTeacherSalarySummary" class="salary-summary-grid"></div>
+            </div>
         </div>
 
-        <!-- VIEW 3: TEACHERS & SALARY -->
-<!-- ... existing code ... -->
-                    <div class="stat-pill-card" style="background:var(--amber-soft); border-color:#fde68a;">
-                        <div class="kpi-label" style="color:#b45309;">Pending Due</div>
-                        <div id="bioDueFee" style="font-size:1.1rem; font-weight:800; color:#b45309;">₹0</div>
+        <!-- VIEW 2: CLASS STUDENTS + INLINE CLASS TEST PAPERS -->
+        <div id="view-class-students" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-soft btn-sm" onclick="switchView('dashboard')">← Back</button>
+                    <h2 id="selectedClassHeading" style="font-size:1.15rem; font-weight:800;">Class 7th Students</h2>
+                    <span id="selectedClassBadge" class="badge badge-indigo">0 Students</span>
+                </div>
+                <div class="class-pills">
+                    <button type="button" id="tab-class-7th" class="class-pill-btn" onclick="openClassView('7th')">7th</button>
+                    <button type="button" id="tab-class-8th" class="class-pill-btn" onclick="openClassView('8th')">8th</button>
+                    <button type="button" id="tab-class-9th" class="class-pill-btn" onclick="openClassView('9th')">9th</button>
+                    <button type="button" id="tab-class-10th" class="class-pill-btn" onclick="openClassView('10th')">10th</button>
+                    <button type="button" id="tab-class-11th" class="class-pill-btn" onclick="openClassView('11th')">11th</button>
+                    <button type="button" id="tab-class-12th" class="class-pill-btn" onclick="openClassView('12th')">12th</button>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openAddStudentModal(currentSelectedClass)">+ Add Student (<span id="addBtnClassLabel">Class 7th</span>)</button>
+            </div>
+
+            <div class="batch-switcher-bar">
+                <span style="font-size:0.75rem; font-weight:800; color:var(--primary);">YEAR:</span>
+                <select id="classYearSelect" class="input-control" style="padding:6px 10px; font-weight:800;" onchange="selectClassYear(this.value)"></select>
+                <span style="font-size:0.75rem; font-weight:800; color:var(--text-muted); margin-left:4px;">WING:</span>
+                <button type="button" id="class-wing-all" class="wing-btn active-all" onclick="selectClassWing('all')">All</button>
+                <button type="button" id="class-wing-Boys" class="wing-btn" onclick="selectClassWing('Boys')">👦 Boys</button>
+                <button type="button" id="class-wing-Girls" class="wing-btn" onclick="selectClassWing('Girls')">👧 Girls</button>
+                <span style="font-size:0.75rem; font-weight:800; color:var(--text-muted); margin-left:6px;">SECTION:</span>
+                <button type="button" id="class-sec-all" class="section-btn active" onclick="selectClassSection('all')">All Sec</button>
+                <button type="button" id="class-sec-A" class="section-btn" onclick="selectClassSection('A')">Sec A</button>
+                <button type="button" id="class-sec-B" class="section-btn" onclick="selectClassSection('B')">Sec B</button>
+            </div>
+
+            <div class="fee-trio">
+                <div class="stat-pill-card">
+                    <div class="kpi-label">Class <span class="dyn-cls-lbl">7th</span> Expected Fee</div>
+                    <div id="classDetailTotalFee" style="font-size:1.25rem; font-weight:800; margin-top:4px;">₹0</div>
+                </div>
+                <div class="stat-pill-card" style="background:var(--emerald-soft); border-color:#a7f3d0;">
+                    <div class="kpi-label" style="color:var(--emerald-dark);">Collected (जमा)</div>
+                    <div id="classDetailCollectedFee" style="font-size:1.25rem; font-weight:800; color:var(--emerald-dark); margin-top:4px;">₹0</div>
+                </div>
+                <div class="stat-pill-card" style="background:var(--amber-soft); border-color:#fde68a;">
+                    <div class="kpi-label" style="color:#b45309;">Pending Due (बकाया)</div>
+                    <div id="classDetailPendingFee" style="font-size:1.25rem; font-weight:800; color:#b45309; margin-top:4px;">₹0</div>
+                </div>
+            </div>
+
+            <!-- CLASS-WISE TEST PAPERS PANEL RIGHT INSIDE OPENED CLASS -->
+            <div class="panel" style="padding:15px 18px; border:1.5px solid #c7d2fe; background:linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <h3 class="section-title" style="font-size:1rem;">📝 Class <span class="dyn-cls-lbl">7th</span> Test Papers &amp; Exam Rank (इस कक्षा के टेस्ट पेपर)</h3>
+                        <p class="section-desc">इस कक्षा के सभी टेस्ट पेपर देखें, नंबर भरें या नया टेस्ट जोड़ें (अच्छे नंबर लाने वाले छात्रों का नाम Blink करेगा ✨)</p>
                     </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <span id="classInlineTestCountBadge" class="badge badge-indigo">0 Test Papers</span>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openAddExamModalForCurrentClass()">+ Add Class <span class="dyn-cls-lbl">7th</span> Test Paper</button>
+                        <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openClassLeaderboardFullView()">🏆 Full Rank Table</button>
+                    </div>
+                </div>
+                <div id="classInlineTestPapersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px;"></div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" id="studentSearchInput" class="input-control" style="flex:1; min-width:220px;" placeholder="🔍 Search student by Name, Roll No, or Father's Name..." oninput="renderStudentList()">
+                <select id="studentFeeFilter" class="input-control" onchange="renderStudentList()">
+                    <option value="all">All Fee Status</option>
+                    <option value="paid">Fully Paid Only</option>
+                    <option value="pending">Pending Dues Only</option>
+                </select>
+            </div>
+
+            <div id="studentListContainer" class="cards-grid"></div>
+        </div>
+
+        <!-- VIEW 3: TEACHERS -->
+        <div id="view-teachers" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">👨‍🏫 Teachers Directory, Auto Staff ID Card &amp; Salary</h2>
+                    <p class="section-desc">शिक्षक का फोटो, ऑटो ID Card, वेतन, एडवांस और छुट्टी रिकॉर्ड</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="text" id="teacherSearchInput" class="input-control" placeholder="🔍 Search teacher or subject..." oninput="renderTeacherList()">
+                    <button type="button" class="btn btn-purple btn-sm" onclick="openAddTeacherModal()">+ Add Teacher + ID Card</button>
+                </div>
+            </div>
+            <div id="teachersPageSalaryStrip" class="kpi-grid"></div>
+            <div id="teacherListContainer" class="cards-grid"></div>
+        </div>
+
+        <!-- VIEW 4: DAILY ATTENDANCE -->
+        <div id="view-attendance" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">📋 Daily Student Attendance (दैनिक उपस्थिति)</h2>
+                    <p class="section-desc">हाजिरी लगाएं और अनुपस्थित (Absent) छात्रों के अभिभावक को WhatsApp अलर्ट भेजें</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <select id="attendanceYearSelect" class="input-control" onchange="renderAttendanceView()"></select>
+                    <input type="date" id="attendanceDateInput" class="input-control" onchange="renderAttendanceView()">
+                    <select id="attendanceClassSelect" class="input-control" onchange="renderAttendanceView()">
+                        <option value="7th">Class 7th</option>
+                        <option value="8th">Class 8th</option>
+                        <option value="9th">Class 9th</option>
+                        <option value="10th">Class 10th</option>
+                        <option value="11th">Class 11th</option>
+                        <option value="12th">Class 12th</option>
+                    </select>
+                    <select id="attendanceWingSelect" class="input-control" onchange="renderAttendanceView()">
+                        <option value="all">Boys &amp; Girls</option>
+                        <option value="Boys">Boys Only</option>
+                        <option value="Girls">Girls Only</option>
+                    </select>
+                    <select id="attendanceSectionSelect" class="input-control" onchange="renderAttendanceView()">
+                        <option value="all">All Sections</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                    </select>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="markAllClassPresent()">✓ Mark All Present</button>
+                </div>
+            </div>
+            <div id="attendanceSummaryBadges" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            <div id="attendanceListContainer" class="cards-grid"></div>
+        </div>
+
+        <!-- VIEW 5: TEST PAPERS & CLASS RANK -->
+        <div id="view-exams" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">📝 Monthly &amp; Yearly Test Papers, Subject Stats &amp; Class Rank</h2>
+                    <p class="section-desc">हर महीने किस विषय के कितने टेस्ट पेपर लिए गए और हर छात्र की सालाना Rank (अच्छे नंबर वालों का नाम Blink करेगा ✨)</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <select id="examYearFilter" class="input-control" onchange="renderExamsView()"></select>
+                    <select id="examMonthFilter" class="input-control" onchange="renderExamsView()">
+                        <option value="all">All Months (पूरा साल)</option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <select id="examClassFilter" class="input-control" onchange="renderExamsView()">
+                        <option value="7th">Class 7th</option>
+                        <option value="8th">Class 8th</option>
+                        <option value="9th">Class 9th</option>
+                        <option value="10th">Class 10th</option>
+                        <option value="11th">Class 11th</option>
+                        <option value="12th">Class 12th</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openAddExamModal()">+ Add Test Paper &amp; Marks</button>
+                </div>
+            </div>
+
+            <div id="examSummaryKpiGrid" class="kpi-grid"></div>
+
+            <div class="panel" style="padding:16px 18px;">
+                <h3 class="section-title" style="margin-bottom:10px;">📚 Subject-Wise Test Count (विषय के अनुसार लिए गए टेस्ट पेपर)</h3>
+                <div id="subjectTestCountGrid" class="salary-summary-grid" style="padding:0;"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3 class="section-title">🏆 Class Rank Leaderboard (सालाना परीक्षा रैंक एवं टॉपर सूची)</h3>
+                        <p class="section-desc">75% या Top 3 अंक लाने वाले छात्रों का नाम सुनहरे रंग में चमकता (Blink) दिखेगा</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Rank</th>
+                                <th>Student Name</th>
+                                <th>Roll No</th>
+                                <th class="text-center">Tests Given</th>
+                                <th class="text-right">Total Marks</th>
+                                <th class="text-right">Percentage</th>
+                                <th class="text-center">Biodata &amp; ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classRankLeaderboardBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 class="section-title">📄 Conducted Test Papers (लिए गए टेस्ट पेपर की सूची)</h3>
+                    <span id="conductedTestsCountBadge" class="badge badge-indigo">0 Tests</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Class</th>
+                                <th>Subject</th>
+                                <th>Test Paper Title</th>
+                                <th class="text-center">Full Marks</th>
+                                <th class="text-center">Students Appeared</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="conductedTestsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 6: REMINDERS -->
+        <div id="view-reminders" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">🔔 Pending Fee Hindi WhatsApp Reminders</h2>
+                    <p class="section-desc">बकाया फीस वाले छात्रों के अभिभावकों को एक क्लिक में हिंदी में रिमाइंडर भेजें</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <select id="reminderYearFilter" class="input-control" onchange="renderBulkRemindersView()"></select>
+                    <select id="reminderClassFilter" class="input-control" onchange="renderBulkRemindersView()">
+                        <option value="all">All Classes (7th–12th)</option>
+                        <option value="7th">Class 7th</option>
+                        <option value="8th">Class 8th</option>
+                        <option value="9th">Class 9th</option>
+                        <option value="10th">Class 10th</option>
+                        <option value="11th">Class 11th</option>
+                        <option value="12th">Class 12th</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel" style="padding:16px 18px;">
+                <div style="font-size:0.78rem; font-weight:800; color:var(--emerald-dark); margin-bottom:6px;">📱 Sample Hindi WhatsApp Reminder Preview:</div>
+                <div id="hindiMessageSamplePreview" style="background:var(--emerald-soft); border:1px solid #a7f3d0; border-radius:12px; padding:12px; font-size:0.82rem; white-space:pre-line; color:#064e3b;"></div>
+            </div>
+
+            <div id="bulkRemindersContainer" class="cards-grid"></div>
+        </div>
+
+        <!-- VIEW 7: EXPENSES -->
+        <div id="view-expenses" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">💸 Institute Expenditure Tracker (महीना और साल का खर्च हिसाब)</h2>
+                    <p class="section-desc">कोचिंग का किराया, बिजली बिल, स्टेशनरी, प्रिंटिंग आदि खर्चों का हिसाब</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <select id="expenseYearFilter" class="input-control" onchange="renderExpensesView()"></select>
+                    <select id="expenseMonthFilter" class="input-control" onchange="renderExpensesView()">
+                        <option value="all">All Months (पूरा साल)</option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <select id="expenseCategoryFilter" class="input-control" onchange="renderExpensesView()">
+                        <option value="all">All Categories</option>
+                        <option value="Room Rent (किराया)">Room Rent (किराया)</option>
+                        <option value="Electricity & Internet (बिजली/नेट)">Electricity &amp; Internet</option>
+                        <option value="Stationery & Chalk/Marker">Stationery &amp; Chalk</option>
+                        <option value="Test Paper & Printing">Test Paper &amp; Printing</option>
+                        <option value="Other Expense (अन्य खर्च)">Other Expense</option>
+                    </select>
+                    <button type="button" class="btn btn-amber btn-sm" onclick="openAddExpenseModal()">+ Add Expense</button>
+                </div>
+            </div>
+            <div id="expenseSummaryKpiGrid" class="kpi-grid"></div>
+            <div class="panel">
+                <div class="panel-header"><h3 class="section-title">📅 Month-Wise Expenditure (<span id="expTableYearTitle">2026</span>)</h3></div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Month</th><th class="text-center">Entries</th><th class="text-right">Expense (₹)</th><th class="text-center">Action</th></tr></thead>
+                        <tbody id="monthWiseExpenseBody"></tbody>
+                        <tfoot id="monthWiseExpenseFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h3 class="section-title">🧾 Detailed Expense Entries</h3><span id="expenseEntriesCountBadge" class="badge badge-amber">0 Entries</span></div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Paid To</th><th class="text-right">Amount</th><th class="text-center">Action</th></tr></thead>
+                        <tbody id="expenseEntriesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 8: EXCEL / CSV -->
+        <div id="view-excel" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">📊 Excel / CSV Bulk Import &amp; Export</h2>
+                    <p class="section-desc">छात्रों का डेटा Excel/CSV से अपलोड या डाउनलोड करें</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-soft-indigo btn-sm" onclick="downloadSampleCSVTemplate()">⬇ Sample CSV</button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="exportAllStudentsToCSV()">📤 Export Students CSV</button>
+                </div>
+            </div>
+            <div class="panel" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+                <label class="btn btn-primary" style="width:fit-content; cursor:pointer;">
+                    📂 Choose .CSV File to Import
+                    <input type="file" accept=".csv" style="display:none;" onchange="handleCSVFileUpload(event)">
+                </label>
+                <textarea id="csvPasteTextarea" rows="5" class="input-control" style="font-family:monospace;" placeholder="Name,Class,RollNo,FatherName,MotherName,Mobile,School,TotalFee,PaidFee"></textarea>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-soft btn-sm" onclick="fillSamplePasteRows()">Fill Sample Rows</button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="importFromPastedCSV()">✓ Import Pasted Rows</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 9: BRANDING -->
+        <div id="view-whitelabel" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">🏷 Savitri Institute Branding, Logo &amp; License</h2>
+                    <p class="section-desc">संस्थान का नाम, लोगो (Logo), पता और रसीद सेटिंग्स बदलें</p>
+                </div>
+                <button type="button" class="btn btn-soft-indigo btn-sm" onclick="reloadSavitriDemoPack()">🔄 Reload 102 Students + 5 Teachers Demo</button>
+            </div>
+            <div class="panel" style="padding:18px;">
+                <form onsubmit="saveWhiteLabelPanelForm(event)" style="display:flex; flex-direction:column; gap:14px;">
+                    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--bg-subtle); padding:12px; border-radius:14px; border:1px solid var(--border-color);">
+                        <div id="wlLogoPreviewBox" style="width:60px; height:60px; border-radius:14px; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-weight:800; color:#64748b; overflow:hidden;">LOGO</div>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <strong style="font-size:0.86rem;">Institute Logo (Printed on Auto ID Cards &amp; Receipts)</strong>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                    📷 Upload Logo
+                                    <input type="file" accept="image/*" style="display:none;" onchange="handleCoachingLogoUpload(event)">
+                                </label>
+                                <button type="button" class="btn btn-soft btn-sm" onclick="removeCoachingLogo()">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Institute Name *</label><input type="text" id="wlInstituteName" class="input-control" required></div>
+                        <div class="form-group"><label>Tagline / Subtitle</label><input type="text" id="wlTagline" class="input-control"></div>
+                        <div class="form-group"><label>Director Name</label><input type="text" id="wlDirectorName" class="input-control"></div>
+                        <div class="form-group"><label>Contact Mobile</label><input type="text" id="wlInstitutePhone" class="input-control"></div>
+                        <div class="form-group full"><label>Institute Address</label><input type="text" id="wlInstituteAddress" class="input-control"></div>
+                        <div class="form-group"><label>Receipt Prefix</label><input type="text" id="wlReceiptPrefix" class="input-control"></div>
+                        <div class="form-group"><label>License Badge</label><select id="wlLicenseStatus" class="input-control"><option value="Active • Commercial Pro">Active • Commercial Pro</option><option value="Lifetime Verified License">Lifetime Verified License</option></select></div>
+                        <div class="form-group"><label>Valid Till Date</label><input type="date" id="wlLicenseExpiry" class="input-control"></div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button type="submit" class="btn btn-primary">✓ Save Branding</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL 1: STUDENT BIODATA (DIRECT CALL, CHANGE PHOTO, AUTO ID CARD, YEARLY EXAM REPORT) -->
+    <div id="studentBiodataModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('studentBiodataModal')">
+        <div class="modal-card">
+            <div class="modal-hero">
+                <button type="button" class="modal-close" onclick="closeModal('studentBiodataModal')">✕</button>
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div id="bioStudentAvatar" style="width:62px; height:62px; border-radius:16px; background:rgba(255,255,255,0.22); display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; overflow:hidden; border:2px solid rgba(255,255,255,0.45); flex-shrink:0;">AK</div>
+                    <div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <span id="bioStudentClass" class="sq-pill">Class 7th</span>
+                            <span id="bioStudentWingSec" class="sq-pill">Boys • Section A</span>
+                            <span id="bioStudentRoll" class="sq-pill">Roll No: 701</span>
+                            <span id="bioStudentRankPill" class="sq-pill">Rank #1</span>
+                        </div>
+                        <h3 id="bioStudentName" style="font-size:1.35rem; font-weight:800; margin-top:4px;">Student Name</h3>
+                        <p id="bioStudentSubjects" style="font-size:0.78rem; opacity:0.9;">Subjects: Maths, Science</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a id="bioDirectCallBtn" href="tel:9876543210" class="btn btn-emerald btn-sm" style="flex:1; text-decoration:none;">📞 Call Student / Parent</a>
+                    <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                        📷 Change Photo
+                        <input type="file" accept="image/*" style="display:none;" onchange="handleQuickStudentPhotoChange(event)">
+                    </label>
+                    <button type="button" id="bioPrintIdCardBtn" class="btn btn-purple btn-sm" style="flex:1;">🪪 View &amp; Print Auto ID Card</button>
+                    <button type="button" id="bioPrintReceiptBtn" class="btn btn-soft-indigo btn-sm">🖨 Fee Receipt</button>
+                </div>
+
+                <div class="bio-grid">
+                    <div class="bio-item"><label>Father's Name</label><span id="bioFatherName">—</span></div>
+                    <div class="bio-item"><label>Mother's Name</label><span id="bioMotherName">—</span></div>
+                    <div class="bio-item"><label>Parent Mobile</label><span id="bioMobile">—</span></div>
+                    <div class="bio-item"><label>Date of Birth</label><span id="bioDob">—</span></div>
+                    <div class="bio-item"><label>Admission Date</label><span id="bioAdmissionDate">—</span></div>
+                    <div class="bio-item"><label>School Name</label><span id="bioSchoolName">—</span></div>
+                    <div class="bio-item full"><label>Full Address</label><span id="bioAddress">—</span></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:0.9rem;">💰 Fee Ledger (फीस विवरण)</strong>
+                    <span id="bioFeeStatusBadge" class="badge badge-amber">Pending ₹0</span>
+                </div>
+
+                <div class="fee-trio">
+                    <div class="stat-pill-card"><div class="kpi-label">Total Fee</div><div id="bioTotalFee" style="font-size:1.1rem; font-weight:800;">₹0</div></div>
+                    <div class="stat-pill-card" style="background:var(--emerald-soft); border-color:#a7f3d0;"><div class="kpi-label" style="color:var(--emerald-dark);">Paid Fee</div><div id="bioPaidFee" style="font-size:1.1rem; font-weight:800; color:var(--emerald-dark);">₹0</div></div>
+                    <div class="stat-pill-card" style="background:var(--amber-soft); border-color:#fde68a;"><div class="kpi-label" style="color:#b45309;">Pending Due</div><div id="bioDueFee" style="font-size:1.1rem; font-weight:800; color:#b45309;">₹0</div></div>
                 </div>
 
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid var(--border-color);">
@@ -81,8 +961,54 @@
     </div>
 
     <!-- MODAL 2: ADD / EDIT STUDENT -->
-<!-- ... existing code ... -->
-    <!-- MODAL 3: TEACHER BIODATA & SALARY -->
+    <div id="studentFormModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('studentFormModal')">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h3 id="studentFormTitle" style="font-size:1.05rem; font-weight:800;">Add New Student &amp; Auto ID Card</h3>
+                <button type="button" class="edit-icon-btn" onclick="closeModal('studentFormModal')">✕</button>
+            </div>
+            <form id="studentForm" onsubmit="saveStudentForm(event)" class="modal-body">
+                <input type="hidden" id="formStudentId">
+                <input type="hidden" id="formStudentPhotoData">
+                <div style="display:flex; align-items:center; gap:12px; background:var(--primary-soft); padding:10px 12px; border-radius:12px; border:1px solid #c7d2fe;">
+                    <div id="studentPhotoPreviewBox" style="width:54px; height:54px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--primary); overflow:hidden; border:1px solid #cbd5e1; flex-shrink:0;">PHOTO</div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <strong style="font-size:0.82rem; color:var(--primary-dark);">Student Photo (ऑटो ID Card के लिए अपलोड या बदलें)</strong>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                📷 Upload / Change Photo
+                                <input type="file" accept="image/*" style="display:none;" onchange="handlePersonPhotoUpload(event, 'student')">
+                            </label>
+                            <button type="button" class="btn btn-soft btn-sm" onclick="clearPersonPhoto('student')">Reset Avatar</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full"><label>Student Full Name *</label><input type="text" id="formStudentName" class="input-control" required></div>
+                    <div class="form-group"><label>Academic Year *</label><select id="formStudentYear" class="input-control" required><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div>
+                    <div class="form-group"><label>Class *</label><select id="formStudentClass" class="input-control" required><option value="7th">Class 7th</option><option value="8th">Class 8th</option><option value="9th">Class 9th</option><option value="10th">Class 10th</option><option value="11th">Class 11th</option><option value="12th">Class 12th</option></select></div>
+                    <div class="form-group"><label>Batch Wing *</label><select id="formStudentGender" class="input-control" required><option value="Boys">👦 Boys Batch</option><option value="Girls">👧 Girls Batch</option></select></div>
+                    <div class="form-group"><label>Section *</label><select id="formStudentSection" class="input-control" required><option value="A">Section A</option><option value="B">Section B</option></select></div>
+                    <div class="form-group"><label>Roll Number *</label><input type="text" id="formStudentRoll" class="input-control" required></div>
+                    <div class="form-group"><label>Parent Mobile *</label><input type="tel" id="formStudentMobile" class="input-control" required></div>
+                    <div class="form-group"><label>Father's Name *</label><input type="text" id="formFatherName" class="input-control" required></div>
+                    <div class="form-group"><label>Mother's Name</label><input type="text" id="formMotherName" class="input-control"></div>
+                    <div class="form-group"><label>Date of Birth</label><input type="date" id="formDob" class="input-control"></div>
+                    <div class="form-group"><label>School Name</label><input type="text" id="formSchoolName" class="input-control"></div>
+                    <div class="form-group full"><label>Subjects Enrolled</label><input type="text" id="formSubjects" class="input-control" value="Maths, Science, English, SST"></div>
+                    <div class="form-group full"><label>Full Address</label><input type="text" id="formAddress" class="input-control"></div>
+                    <div class="form-group"><label>Total Fee (₹) *</label><input type="number" id="formTotalFee" class="input-control" required min="0" value="6000"></div>
+                    <div class="form-group"><label>Paid Fee (₹)</label><input type="number" id="formPaidFee" class="input-control" min="0" value="0"></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-soft" onclick="closeModal('studentFormModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">✓ Save &amp; Generate ID Card</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TEACHER BIODATA -->
     <div id="teacherBiodataModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('teacherBiodataModal')">
         <div class="modal-card">
             <div class="modal-hero purple">
@@ -101,9 +1027,48 @@
                     <button type="button" id="bioTeacherIdCardBtn" class="btn btn-purple btn-sm" style="flex:1;">🪪 View &amp; Print Auto Staff ID Card</button>
                     <button type="button" id="bioTeacherPrintBtn" class="btn btn-soft-indigo btn-sm" style="flex:1;">🖨 Print Salary Slip</button>
                 </div>
-
                 <div class="bio-grid">
-<!-- ... existing code ... -->
+                    <div class="bio-item"><label>Assigned Classes</label><span id="bioTeacherClasses">—</span></div>
+                    <div class="bio-item"><label>Experience</label><span id="bioTeacherExp">—</span></div>
+                    <div class="bio-item"><label>Mobile</label><span id="bioTeacherMobile">—</span></div>
+                    <div class="bio-item"><label>Joining Date</label><span id="bioTeacherJoining">—</span></div>
+                    <div class="bio-item"><label>Classes Taken</label><span id="bioTeacherClassesTaken" style="color:var(--emerald-dark);">0 Days</span></div>
+                    <div class="bio-item"><label>Leave Days</label><span id="bioTeacherLeaveDays" style="color:var(--rose);">0 Days</span></div>
+                    <div class="bio-item full"><label>Leave Status</label><span id="bioTeacherLeaveStatusBox">Regular</span></div>
+                    <div class="bio-item full"><label>Batch Timing</label><span id="bioTeacherTiming">—</span></div>
+                    <div class="bio-item full"><label>Address</label><span id="bioTeacherAddress">—</span></div>
+                </div>
+                <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <strong style="font-size:0.8rem; color:#be123c;">📅 Monthly Class &amp; Leave Tracker</strong>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-emerald btn-sm" onclick="incrementTeacherClassDay()">+1 Class</button>
+                            <button type="button" class="btn btn-amber btn-sm" onclick="incrementTeacherLeaveDay()">+1 Leave</button>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px;">
+                        <input type="date" id="quickLeaveFromInput" class="input-control">
+                        <input type="date" id="quickLeaveToInput" class="input-control">
+                        <button type="button" id="toggleTeacherLeaveBtn" class="btn btn-sm" style="background:#e11d48; color:#fff;" onclick="toggleTeacherLeaveStatus()">🚨 Toggle Leave</button>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:0.9rem;">💼 Salary Account</strong>
+                    <span id="bioTeacherBalanceBadge" class="badge badge-purple">बाकी वेतन: ₹0</span>
+                </div>
+                <div class="fee-quad">
+                    <div class="stat-pill-card"><div class="kpi-label">कुल वेतन</div><div id="bioTeacherSalary" style="font-size:1.05rem; font-weight:800;">₹0</div></div>
+                    <div class="stat-pill-card" style="background:var(--emerald-soft); border-color:#a7f3d0;"><div class="kpi-label" style="color:var(--emerald-dark);">Paid</div><div id="bioTeacherPaid" style="font-size:1.05rem; font-weight:800; color:var(--emerald-dark);">₹0</div></div>
+                    <div class="stat-pill-card" style="background:var(--amber-soft); border-color:#fde68a;"><div class="kpi-label" style="color:#b45309;">Advance</div><div id="bioTeacherAdvance" style="font-size:1.05rem; font-weight:800; color:#b45309;">₹0</div></div>
+                    <div class="stat-pill-card" style="background:var(--purple-soft); border-color:#ddd6fe;"><div class="kpi-label" style="color:var(--purple);">बाकी</div><div id="bioTeacherNetBalance" style="font-size:1.05rem; font-weight:800; color:var(--purple);">₹0</div></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid var(--border-color);">
+                    <input type="number" id="quickTeacherAmountInput" class="input-control" style="flex:1; min-width:120px;" placeholder="Enter amount ₹">
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="recordTeacherPayment('paid')">+ Pay Salary</button>
+                    <button type="button" class="btn btn-amber btn-sm" onclick="recordTeacherPayment('advance')">+ Give Advance</button>
+                </div>
+                <button type="button" id="bioTeacherWhatsAppBtn" class="btn btn-emerald btn-sm">💬 WhatsApp Salary Slip (हिंदी)</button>
+                <div style="display:flex; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border-color);">
                     <button type="button" id="deleteTeacherBtn" class="btn btn-danger-ghost btn-sm">🗑 Delete Teacher</button>
                     <button type="button" id="editTeacherBtn" class="btn btn-purple btn-sm">✏️ Edit Teacher</button>
                 </div>
@@ -112,8 +1077,350 @@
     </div>
 
     <!-- MODAL 4: ADD / EDIT TEACHER -->
-<!-- ... existing code ... -->
-            var STORAGE_KEY = 'savitri_institute_open_v5';
+    <div id="teacherFormModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('teacherFormModal')">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h3 id="teacherFormTitle" style="font-size:1.05rem; font-weight:800;">Add New Teacher &amp; Auto ID Card</h3>
+                <button type="button" class="edit-icon-btn" onclick="closeModal('teacherFormModal')">✕</button>
+            </div>
+            <form id="teacherForm" onsubmit="saveTeacherForm(event)" class="modal-body">
+                <input type="hidden" id="formTeacherId">
+                <input type="hidden" id="formTeacherPhotoData">
+                <div style="display:flex; align-items:center; gap:12px; background:var(--purple-soft); padding:10px 12px; border-radius:12px; border:1px solid #ddd6fe;">
+                    <div id="teacherPhotoPreviewBox" style="width:54px; height:54px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--purple); overflow:hidden; border:1px solid #cbd5e1; flex-shrink:0;">PHOTO</div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <strong style="font-size:0.82rem; color:var(--purple);">Teacher Photo (Staff ID Card के लिए अपलोड करें)</strong>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <label class="btn btn-purple btn-sm" style="cursor:pointer;">
+                                📷 Upload Photo
+                                <input type="file" accept="image/*" style="display:none;" onchange="handlePersonPhotoUpload(event, 'teacher')">
+                            </label>
+                            <button type="button" class="btn btn-soft btn-sm" onclick="clearPersonPhoto('teacher')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Teacher Name *</label><input type="text" id="formTeacherName" class="input-control" required></div>
+                    <div class="form-group"><label>Qualification *</label><input type="text" id="formTeacherQual" class="input-control" required></div>
+                    <div class="form-group"><label>Subjects Taught *</label><input type="text" id="formTeacherSubjects" class="input-control" required></div>
+                    <div class="form-group"><label>Assigned Classes *</label><input type="text" id="formTeacherClasses" class="input-control" required value="7th to 12th"></div>
+                    <div class="form-group"><label>Mobile *</label><input type="tel" id="formTeacherMobile" class="input-control" required></div>
+                    <div class="form-group"><label>Experience</label><input type="text" id="formTeacherExp" class="input-control"></div>
+                    <div class="form-group"><label>Monthly Salary (₹) *</label><input type="number" id="formTeacherSalary" class="input-control" required min="0" value="15000"></div>
+                    <div class="form-group"><label>Salary Paid (₹)</label><input type="number" id="formTeacherPaid" class="input-control" min="0" value="0"></div>
+                    <div class="form-group"><label>Advance Given (₹)</label><input type="number" id="formTeacherAdvance" class="input-control" min="0" value="0"></div>
+                    <div class="form-group"><label>Batch Timing</label><input type="text" id="formTeacherTiming" class="input-control"></div>
+                    <div class="form-group"><label>Classes Taken</label><input type="number" id="formTeacherClassesTaken" class="input-control" min="0" value="0"></div>
+                    <div class="form-group"><label>Leave Days</label><input type="number" id="formTeacherLeaveDays" class="input-control" min="0" value="0"></div>
+                    <div class="form-group"><label>Currently On Leave?</label><select id="formTeacherOnLeave" class="input-control"><option value="no">No</option><option value="yes">Yes 🚨</option></select></div>
+                    <div class="form-group"><label>Leave Reason</label><input type="text" id="formTeacherLeaveReason" class="input-control"></div>
+                    <div class="form-group"><label>Leave From</label><input type="date" id="formTeacherLeaveFrom" class="input-control"></div>
+                    <div class="form-group"><label>Leave To</label><input type="date" id="formTeacherLeaveTo" class="input-control"></div>
+                    <div class="form-group full"><label>Address</label><input type="text" id="formTeacherAddress" class="input-control"></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-soft" onclick="closeModal('teacherFormModal')">Cancel</button>
+                    <button type="submit" class="btn btn-purple">✓ Save &amp; Generate Staff ID Card</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: ADD / EDIT TEST PAPER & STUDENT MARKS -->
+    <div id="examFormModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('examFormModal')">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h3 id="examFormTitle" style="font-size:1.05rem; font-weight:800;">📝 Add Test Paper &amp; Enter Student Marks</h3>
+                <button type="button" class="edit-icon-btn" onclick="closeModal('examFormModal')">✕</button>
+            </div>
+            <form id="examForm" onsubmit="saveExamForm(event)" class="modal-body">
+                <input type="hidden" id="formExamId">
+                <div class="form-grid">
+                    <div class="form-group"><label>Test Date *</label><input type="date" id="formExamDate" class="input-control" required></div>
+                    <div class="form-group"><label>Class *</label><select id="formExamClass" class="input-control" onchange="renderExamMarksEntryRows()"><option value="7th">Class 7th</option><option value="8th">Class 8th</option><option value="9th">Class 9th</option><option value="10th">Class 10th</option><option value="11th">Class 11th</option><option value="12th">Class 12th</option></select></div>
+                    <div class="form-group"><label>Subject (विषय) *</label><select id="formExamSubject" class="input-control" required><option value="Mathematics">Mathematics</option><option value="Science">Science</option><option value="Physics">Physics</option><option value="Chemistry">Chemistry</option><option value="Biology">Biology</option><option value="English">English</option><option value="Social Science">Social Science</option><option value="Hindi">Hindi</option></select></div>
+                    <div class="form-group"><label>Full Marks (पूर्णांक) *</label><input type="number" id="formExamMaxMarks" class="input-control" required min="1" value="100"></div>
+                    <div class="form-group full"><label>Test Paper Name / Topic *</label><input type="text" id="formExamTitle" class="input-control" required placeholder="e.g. Monthly Unit Test - 1"></div>
+                </div>
+                <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:12px; padding:12px;">
+                    <strong style="font-size:0.84rem; display:block; margin-bottom:8px;">Enter Obtained Marks for Students (अच्छे अंक लाने वालों का नाम Blink करेगा):</strong>
+                    <div id="examStudentMarksRows" style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;"></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-soft" onclick="closeModal('examFormModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">✓ Save Test &amp; Calculate Ranks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: INSTITUTE EDIT -->
+    <div id="instituteNameModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('instituteNameModal')">
+        <div class="modal-card sm">
+            <div class="panel-header">
+                <h3 style="font-size:1rem; font-weight:800;">✏️ Edit Savitri Institute Details</h3>
+                <button type="button" class="edit-icon-btn" onclick="closeModal('instituteNameModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>Institute Name</label><input type="text" id="instituteNameInput" class="input-control"></div>
+                <div class="form-group"><label>Tagline</label><input type="text" id="instituteTaglineInput" class="input-control"></div>
+                <div class="form-group"><label>Director Name</label><input type="text" id="instituteDirectorInput" class="input-control"></div>
+                <div class="form-group"><label>Address</label><input type="text" id="instituteAddressInput" class="input-control"></div>
+                <div class="form-group"><label>Contact Phone</label><input type="text" id="institutePhoneInput" class="input-control"></div>
+                <div class="form-group"><label>Receipt Prefix</label><input type="text" id="institutePrefixInput" class="input-control"></div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-soft" onclick="closeModal('instituteNameModal')">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveInstituteName()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 7: LIVE CLOUD SYNC -->
+    <div id="cloudSyncModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('cloudSyncModal')">
+        <div class="modal-card sm">
+            <div class="modal-hero">
+                <button type="button" class="modal-close" onclick="closeModal('cloudSyncModal')">✕</button>
+                <span class="sq-pill">☁️ LIVE MULTI-DEVICE CLOUD SYNC</span>
+                <h3 style="font-size:1.2rem; font-weight:800; margin-top:6px;">सभी फोन और कंप्यूटर पर Live Update</h3>
+            </div>
+            <div class="modal-body">
+                <div style="background:var(--emerald-soft); border:1px solid #a7f3d0; border-radius:12px; padding:12px; font-size:0.78rem;">
+                    <div>Status: <strong id="syncModalStatusText" style="color:#166534;">Live Cloud Connected</strong></div>
+                    <div style="color:var(--text-muted); margin-top:2px;">Last Synced: <span id="syncModalLastTime">Just now</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Cloud Room Code</label>
+                    <input type="text" id="syncRoomIdInput" class="input-control" value="savitri26">
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveAndConnectSyncRoom()">🔗 Connect Room</button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="copySyncRoomLink()">📋 Copy Sync Link</button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-soft-indigo btn-sm" style="flex:1;" onclick="pushCloudDataNow(true)">⬆ Push Data</button>
+                    <button type="button" class="btn btn-soft-emerald btn-sm" style="flex:1;" onclick="pullCloudDataNow(true)">⬇ Pull Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 8: PRINTABLE ID CARD / RECEIPT -->
+    <div id="receiptPrintModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('receiptPrintModal')">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h3 style="font-size:1rem; font-weight:800;">🪪 Auto ID Card / Fee Receipt Preview</h3>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print Now</button>
+                    <button type="button" class="edit-icon-btn" onclick="closeModal('receiptPrintModal')">✕</button>
+                </div>
+            </div>
+            <div id="printableReceiptArea" style="padding:22px; background:#fff;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 9: ADD EXPENSE -->
+    <div id="expenseFormModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('expenseFormModal')">
+        <div class="modal-card sm">
+            <div class="panel-header">
+                <h3 id="expenseFormTitle" style="font-size:1.05rem; font-weight:800;">💸 Add Institute Expense</h3>
+                <button type="button" class="edit-icon-btn" onclick="closeModal('expenseFormModal')">✕</button>
+            </div>
+            <form id="expenseForm" onsubmit="saveExpenseForm(event)" class="modal-body">
+                <input type="hidden" id="formExpenseId">
+                <div class="form-grid">
+                    <div class="form-group"><label>Date *</label><input type="date" id="formExpenseDate" class="input-control" required></div>
+                    <div class="form-group"><label>Amount (₹) *</label><input type="number" id="formExpenseAmount" class="input-control" required min="1"></div>
+                    <div class="form-group full"><label>Category *</label><select id="formExpenseCategory" class="input-control"><option value="Room Rent (किराया)">Room Rent (किराया)</option><option value="Electricity & Internet (बिजली/नेट)">Electricity &amp; Internet</option><option value="Stationery & Chalk/Marker">Stationery &amp; Chalk</option><option value="Test Paper & Printing">Test Paper &amp; Printing</option><option value="Other Expense (अन्य खर्च)">Other Expense</option></select></div>
+                    <div class="form-group full"><label>Description *</label><input type="text" id="formExpenseTitle" class="input-control" required></div>
+                    <div class="form-group full"><label>Paid To / Mode</label><input type="text" id="formExpensePaidTo" class="input-control"></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-soft" onclick="closeModal('expenseFormModal')">Cancel</button>
+                    <button type="submit" class="btn btn-amber">✓ Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-wrap"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var CLASSES = ['7th', '8th', '9th', '10th', '11th', '12th'];
+
+            var CLASS_META = {
+                '7th': { gradClass: 'grad-7th', badgeBg: '#eff6ff', badgeColor: '#1d4ed8', subtitle: 'Foundation Batch', emoji: '📘' },
+                '8th': { gradClass: 'grad-8th', badgeBg: '#ecfdf5', badgeColor: '#047857', subtitle: 'Middle Wing Batch', emoji: '🧭' },
+                '9th': { gradClass: 'grad-9th', badgeBg: '#fffbeb', badgeColor: '#b45309', subtitle: 'Pre-Board Batch', emoji: '⚛️' },
+                '10th': { gradClass: 'grad-10th', badgeBg: '#fff1f2', badgeColor: '#be123c', subtitle: 'Matric Board Target', emoji: '🏆' },
+                '11th': { gradClass: 'grad-11th', badgeBg: '#f5f3ff', badgeColor: '#6d28d9', subtitle: 'Inter 1st Year', emoji: '🔬' },
+                '12th': { gradClass: 'grad-12th', badgeBg: '#ecfeff', badgeColor: '#0e7490', subtitle: 'Inter Board Target', emoji: '🎓' }
+            };
+
+            function makeStudentPortraitSvg(seedNum, isGirl, initials) {
+                var bgColors = ['#4f46e5', '#059669', '#2563eb', '#7c3aed', '#d97706', '#db2777', '#0891b2'];
+                var shirtColors = ['#1e293b', '#1d4ed8', '#047857', '#6d28d9', '#be123c', '#0f766e'];
+                var bg = bgColors[seedNum % bgColors.length];
+                var shirt = shirtColors[(seedNum * 3) % shirtColors.length];
+                var hair = isGirl
+                    ? '<path d="M26 36 C26 17, 74 17, 74 36 L77 62 L68 58 L68 38 L32 38 L32 58 L23 62 Z" fill="#1e1b18"/>'
+                    : '<path d="M29 35 C29 18, 71 18, 71 35 C66 28, 34 28, 29 35 Z" fill="#1e1b18"/>';
+                var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+                    '<rect width="100" height="100" fill="' + bg + '"/>' +
+                    '<circle cx="82" cy="18" r="24" fill="rgba(255,255,255,0.12)"/>' +
+                    '<path d="M20 96 C22 72, 78 72, 80 96 Z" fill="' + shirt + '"/>' +
+                    '<rect x="43" y="55" width="14" height="15" rx="6" fill="#f1c29b"/>' +
+                    '<circle cx="50" cy="43" r="18" fill="#fbd3b0"/>' +
+                    hair +
+                    '<circle cx="44" cy="43" r="2" fill="#1e293b"/>' +
+                    '<circle cx="56" cy="43" r="2" fill="#1e293b"/>' +
+                    '<path d="M45 50 Q50 54 55 50" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+                    '<rect x="6" y="76" width="34" height="18" rx="6" fill="rgba(15,23,42,0.68)"/>' +
+                    '<text x="23" y="88" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">' + initials + '</text>' +
+                    '</svg>';
+                return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+            }
+
+            function build102DemoStudentsAndExams() {
+                var boysFirst = ['Aarav', 'Rohan', 'Aditya', 'Siddharth', 'Prince', 'Ayush', 'Aman', 'Vivek', 'Gaurav', 'Abhishek', 'Harsh', 'Rahul', 'Utkarsh', 'Rishabh', 'Shubham', 'Kunal', 'Manish', 'Deepak', 'Vikram', 'Nikhil', 'Saurav', 'Ankit', 'Suraj', 'Piyush', 'Kartik', 'Tushar', 'Yash', 'Shivam'];
+                var girlsFirst = ['Ananya', 'Kavya', 'Priya', 'Neha', 'Riya', 'Sakshi', 'Kajal', 'Nandini', 'Shreya', 'Divya', 'Soni', 'Anushka', 'Pallavi', 'Pragya', 'Nikita', 'Pooja', 'Swati', 'Muskan', 'Khushi', 'Komal', 'Sneha', 'Tanya', 'Isha', 'Saloni', 'Aarti', 'Simran'];
+                var lastNames = ['Kumar', 'Singh', 'Verma', 'Sharma', 'Mishra', 'Das', 'Gupta', 'Sinha', 'Yadav', 'Tiwari', 'Thakur', 'Pandey', 'Jha', 'Ranjan', 'Prasad', 'Mahto'];
+                var schools = ['DAV Public School', 'St. Mary School', 'Kendriya Vidyalaya', 'Central Academy', 'Holy Cross School', 'St. Xavier School'];
+                var areas = ['Station Road', 'Gandhi Nagar', 'Civil Lines', 'Subhash Chowk', 'Ashok Nagar', 'Rajendra Nagar', 'Boring Road', 'Kankarbagh'];
+                var feeByClass = { '7th': 5000, '8th': 6000, '9th': 7500, '10th': 9000, '11th': 11000, '12th': 12500 };
+                var subjByClass = {
+                    '7th': 'Maths, Science, English, SST',
+                    '8th': 'Maths, Science, English, Sanskrit',
+                    '9th': 'Maths, Physics, Chemistry, Biology, English',
+                    '10th': 'Maths, Science, English, SST (Board)',
+                    '11th': 'Physics, Chemistry, Maths / Biology',
+                    '12th': 'Physics, Chemistry, Maths / Biology (12th Board)'
+                };
+
+                var students = [];
+                var exams = [];
+                var idxCounter = 1;
+
+                CLASSES.forEach(function (cls, cIdx) {
+                    var clsPrefix = cls.replace('th', '');
+                    var totalFee = feeByClass[cls];
+                    var classStudentIds = [];
+
+                    for (var n = 1; n <= 17; n++) {
+                        var isGirl = (n % 2 === 0);
+                        var sec = (n % 3 === 0) ? 'B' : 'A';
+                        var fName = isGirl
+                            ? girlsFirst[(idxCounter + n) % girlsFirst.length]
+                            : boysFirst[(idxCounter + n) % boysFirst.length];
+                        var lName = lastNames[(idxCounter * 2 + n) % lastNames.length];
+                        var fullName = fName + ' ' + lName;
+                        var fatherFull = boysFirst[(idxCounter + n + 5) % boysFirst.length] + ' ' + lName;
+                        var motherFull = girlsFirst[(idxCounter + n + 3) % girlsFirst.length] + ' Devi';
+                        var paidFee = (n % 3 === 1) ? totalFee : Math.round(totalFee * 0.6);
+                        var rollNo = clsPrefix + String(n).padStart(2, '0');
+                        var stId = 's' + idxCounter;
+                        var phoneNum = '98' + String(10000000 + (cIdx * 100000) + (n * 137)).slice(0, 8);
+
+                        students.push({
+                            id: stId,
+                            photo: makeStudentPortraitSvg(idxCounter, isGirl, getInitials(fullName)),
+                            academicYear: '2026',
+                            name: fullName,
+                            gender: isGirl ? 'Girls' : 'Boys',
+                            section: sec,
+                            className: cls,
+                            rollNo: rollNo,
+                            fatherName: fatherFull,
+                            motherName: motherFull,
+                            mobile: phoneNum,
+                            dob: (2014 - cIdx) + '-' + String((n % 9) + 1).padStart(2, '0') + '-' + String((n % 25) + 1).padStart(2, '0'),
+                            admissionDate: '2026-04-' + String((n % 20) + 1).padStart(2, '0'),
+                            schoolName: schools[(idxCounter + n) % schools.length],
+                            subjects: subjByClass[cls],
+                            address: areas[(idxCounter + n) % areas.length] + ', Ward ' + ((n % 12) + 1),
+                            totalFee: totalFee,
+                            paidFee: paidFee
+                        });
+
+                        classStudentIds.push({ id: stId, num: n });
+                        idxCounter++;
+                    }
+
+                    // Create 2 realistic class-wise test papers per class
+                    var sub1 = (cls === '11th' || cls === '12th') ? 'Physics' : 'Mathematics';
+                    var sub2 = (cls === '11th' || cls === '12th') ? 'Chemistry' : 'Science';
+                    var marks1 = {};
+                    var marks2 = {};
+                    classStudentIds.forEach(function (entry) {
+                        if (entry.num === 1) { marks1[entry.id] = 95; marks2[entry.id] = 92; }
+                        else if (entry.num === 2) { marks1[entry.id] = 88; marks2[entry.id] = 90; }
+                        else if (entry.num === 3) { marks1[entry.id] = 81; marks2[entry.id] = 84; }
+                        else {
+                            marks1[entry.id] = 52 + ((entry.num * 7) % 21);
+                            marks2[entry.id] = 50 + ((entry.num * 5) % 22);
+                        }
+                    });
+
+                    exams.push({
+                        id: 'xm_' + cls + '_1',
+                        date: '2026-11-10',
+                        className: cls,
+                        subject: sub1,
+                        title: 'Class ' + cls + ' Monthly Test - 1',
+                        maxMarks: 100,
+                        marks: marks1
+                    });
+                    exams.push({
+                        id: 'xm_' + cls + '_2',
+                        date: '2026-11-22',
+                        className: cls,
+                        subject: sub2,
+                        title: 'Class ' + cls + ' Monthly Test - 2',
+                        maxMarks: 100,
+                        marks: marks2
+                    });
+                });
+
+                return { students: students, exams: exams };
+            }
+
+            var GENERATED_PACK = build102DemoStudentsAndExams();
+
+            var DEFAULT_DATA = {
+                instituteName: "SAVITRI INSTITUTE",
+                instituteLogo: "",
+                syncRoomId: "savitri26",
+                academicYears: ["2025", "2026", "2027", "2028"],
+                selectedYear: "2026",
+                lastUpdatedAt: 0,
+                instituteTagline: "Class 7th to 12th • Auto ID Card, Test Papers, Rank & Management",
+                directorName: "Director, Savitri Institute",
+                instituteAddress: "Main Road, Savitri Institute Campus",
+                institutePhone: "9876543210",
+                receiptPrefix: "SAV-2026-",
+                licenseStatus: "Active • Commercial Pro",
+                licenseExpiry: "2027-12-31",
+                attendance: {},
+                expenses: [
+                    { id: 'exp1', date: '2026-11-01', category: 'Room Rent (किराया)', title: 'Institute Building Monthly Rent', paidTo: 'Landlord', amount: 8500 },
+                    { id: 'exp2', date: '2026-11-06', category: 'Electricity & Internet (बिजली/नेट)', title: 'Electricity & Broadband Bill', paidTo: 'UPI', amount: 1850 },
+                    { id: 'exp3', date: '2026-11-12', category: 'Test Paper & Printing', title: 'Monthly Test Paper Printing', paidTo: 'Cash', amount: 950 }
+                ],
+                exams: GENERATED_PACK.exams,
+                students: GENERATED_PACK.students,
+                teachers: [
+                    { id: 't1', photo: '', name: 'Prof. Rajesh Verma', qualification: 'M.Sc. Mathematics, B.Ed.', subjects: 'Mathematics & Physics', classesAssigned: '9th, 10th, 11th, 12th', mobile: '9876501101', experience: '8 Years', joiningDate: '2023-04-01', salary: 18000, paidSalary: 12000, advanceAmount: 2000, classesTaken: 24, leaveDays: 1, isOnLeave: false, leaveFrom: '', leaveTo: '', leaveReason: '', timing: '7:00 AM – 11:00 AM', address: 'Shanti Nagar' },
+                    { id: 't2', photo: '', name: 'Dr. Kavita Singh', qualification: 'Ph.D. Chemistry, M.Sc.', subjects: 'Chemistry & General Science', classesAssigned: '8th, 9th, 10th, 11th, 12th', mobile: '9876501102', experience: '7 Years', joiningDate: '2023-07-15', salary: 16500, paidSalary: 16500, advanceAmount: 0, classesTaken: 25, leaveDays: 0, isOnLeave: false, leaveFrom: '', leaveTo: '', leaveReason: '', timing: '8:00 AM – 12:00 PM', address: 'Civil Lines' },
+                    { id: 't3', photo: '', name: 'Mr. Saurabh Tiwari', qualification: 'M.Sc. Botany, B.Ed.', subjects: 'Biology & Foundation Science', classesAssigned: '7th, 8th, 11th, 12th', mobile: '9876501103', experience: '5 Years', joiningDate: '2024-03-10', salary: 14500, paidSalary: 10000, advanceAmount: 1500, classesTaken: 22, leaveDays: 2, isOnLeave: false, leaveFrom: '', leaveTo: '', leaveReason: '', timing: '2:00 PM – 5:30 PM', address: 'Station Road' },
+                    { id: 't4', photo: '', name: 'Ms. Neha Kumari', qualification: 'M.A. English, B.Ed.', subjects: 'English Grammar & Literature', classesAssigned: '7th to 12th', mobile: '9876501104', experience: '6 Years', joiningDate: '2024-04-01', salary: 13500, paidSalary: 9000, advanceAmount: 0, classesTaken: 23, leaveDays: 1, isOnLeave: false, leaveFrom: '', leaveTo: '', leaveReason: '', timing: '9:00 AM – 1:00 PM', address: 'Gandhi Nagar' },
+                    { id: 't5', photo: '', name: 'Mr. Alok Ranjan', qualification: 'M.A. History & Civics', subjects: 'Social Science & Hindi', classesAssigned: '7th, 8th, 9th, 10th', mobile: '9876501105', experience: '4 Years', joiningDate: '2025-01-12', salary: 12500, paidSalary: 12500, advanceAmount: 0, classesTaken: 24, leaveDays: 0, isOnLeave: false, leaveFrom: '', leaveTo: '', leaveReason: '', timing: '3:00 PM – 6:00 PM', address: 'Ashok Nagar' }
+                ]
+            };
+
+            var STORAGE_KEY = 'savitri_institute_open_v6';
             var memoryStorageFallback = null;
             var currentSelectedClass = '7th';
             var currentHomeWingFilter = 'all';
@@ -587,7 +1894,44 @@
             };
 
             window.clearPersonPhoto = function (personType) {
-// ... existing code ... -->
+                if (personType === 'student') {
+                    document.getElementById('formStudentPhotoData').value = '';
+                    document.getElementById('studentPhotoPreviewBox').innerHTML = 'PHOTO';
+                } else {
+                    document.getElementById('formTeacherPhotoData').value = '';
+                    document.getElementById('teacherPhotoPreviewBox').innerHTML = 'PHOTO';
+                }
+            };
+
+            window.handleQuickStudentPhotoChange = function (event) {
+                var file = event.target.files && event.target.files[0];
+                if (!file || !activeStudentIdForModal) return;
+                var student = appData.students.find(function (s) { return s.id === activeStudentIdForModal; });
+                if (!student) return;
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var canvas = document.createElement('canvas');
+                        var scale = Math.min(1, 200 / Math.max(img.width, img.height));
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        student.photo = canvas.toDataURL('image/jpeg', 0.82);
+                        saveAppData();
+                        window.openStudentBiodata(student.id);
+                        if (!document.getElementById('view-class-students').classList.contains('hidden')) renderStudentList();
+                        showToast(student.name + ' की फोटो बदल दी गई और ID Card अपडेट हो गया!', 'success');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+                event.target.value = '';
+            };
+
+            // =========================================================
+            // EXAM & RANK CALCULATOR + INLINE CLASS TEST PAPERS
+            // =========================================================
             function computeStudentExamStats(student, yearFilter) {
                 var exams = (Array.isArray(appData.exams) ? appData.exams : []).filter(function (ex) {
                     var matchClass = ex.className === student.className;
@@ -660,6 +2004,65 @@
                 });
                 return { list: list, rankMap: rankMap };
             }
+
+            function renderClassInlineTestPapers(cls, activeYr) {
+                var grid = document.getElementById('classInlineTestPapersGrid');
+                var badge = document.getElementById('classInlineTestCountBadge');
+                if (!grid) return;
+
+                var classExams = (Array.isArray(appData.exams) ? appData.exams : []).filter(function (ex) {
+                    return ex.className === cls && String(ex.date || '').indexOf(activeYr + '-') === 0;
+                }).sort(function (a, b) {
+                    return String(b.date || '').localeCompare(String(a.date || ''));
+                });
+
+                if (badge) badge.textContent = classExams.length + ' Test Papers';
+
+                if (classExams.length === 0) {
+                    grid.innerHTML = '<div style="grid-column:1/-1; background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:14px; text-align:center; font-size:0.82rem; color:var(--text-muted);">Class ' + escapeHTML(cls) + ' के लिए अभी कोई टेस्ट पेपर नहीं है। ऊपर <strong>"+ Add Class ' + escapeHTML(cls) + ' Test Paper"</strong> पर क्लिक करें।</div>';
+                    return;
+                }
+
+                grid.innerHTML = classExams.map(function (ex) {
+                    var marksObj = ex.marks || {};
+                    var appeared = Object.keys(marksObj).filter(function (k) { return marksObj[k] !== '' && marksObj[k] !== null; }).length;
+                    var bestScore = 0;
+                    Object.keys(marksObj).forEach(function (k) {
+                        var v = Number(marksObj[k]) || 0;
+                        if (v > bestScore) bestScore = v;
+                    });
+                    return '<div style="background:#fff; border:1px solid #c7d2fe; border-radius:14px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">' +
+                        '<div>' +
+                            '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+                                '<span class="badge badge-indigo">' + escapeHTML(ex.subject) + '</span>' +
+                                '<span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">' + escapeHTML(ex.date) + '</span>' +
+                            '</div>' +
+                            '<div style="font-size:0.9rem; font-weight:800; margin-top:6px;">' + escapeHTML(ex.title) + '</div>' +
+                            '<div style="font-size:0.74rem; color:var(--text-secondary); margin-top:3px;">Full Marks: <strong>' + (ex.maxMarks || 100) + '</strong> • Top Score: <strong style="color:var(--emerald-dark);">' + bestScore + '/' + (ex.maxMarks || 100) + '</strong> (' + appeared + ' Students)</div>' +
+                        '</div>' +
+                        '<div style="display:flex; gap:6px;">' +
+                            '<button type="button" class="btn btn-soft-indigo btn-sm" style="flex:1;" onclick="openEditExamModal(\'' + ex.id + '\')">✏️ View / Enter Marks</button>' +
+                            '<button type="button" class="btn btn-danger-ghost btn-sm" onclick="deleteExamEntry(\'' + ex.id + '\')">🗑</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            window.openAddExamModalForCurrentClass = function () {
+                document.getElementById('examFormTitle').textContent = '📝 Add Class ' + currentSelectedClass + ' Test Paper & Marks';
+                document.getElementById('examForm').reset();
+                document.getElementById('formExamId').value = '';
+                document.getElementById('formExamDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('formExamClass').value = currentSelectedClass || '7th';
+                renderExamMarksEntryRows({});
+                window.openModal('examFormModal');
+            };
+
+            window.openClassLeaderboardFullView = function () {
+                var clsSel = document.getElementById('examClassFilter');
+                if (clsSel) clsSel.value = currentSelectedClass || '7th';
+                window.switchView('exams');
+            };
 
             function buildHindiFeeReminderText(student) {
                 var total = Number(student.totalFee) || 0;
@@ -955,9 +2358,9 @@
                     card.className = 'class-square-card ' + meta.gradClass;
                     card.onclick = function () { window.openClassView(cls); };
                     card.innerHTML =
-                        '<div class="sq-top"><div class="sq-icon" style="font-size:1.1rem;">' + meta.emoji + '</div><span class="sq-pill">' + classStudents.length + ' Students</span></div>' +
-                        '<div class="sq-mid">' +
-                            '<div class="sq-sub">' + meta.subtitle + '</div>' +
+                        '<div class="sq-top"><div style="font-size:1.15rem;">' + meta.emoji + '</div><span class="sq-pill">' + classStudents.length + ' Students</span></div>' +
+                        '<div>' +
+                            '<div style="font-size:0.68rem; opacity:0.9;">' + meta.subtitle + '</div>' +
                             '<div class="sq-title">Class ' + cls + '</div>' +
                             '<div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:5px;">' +
                                 '<button type="button" onclick="event.stopPropagation(); openClassView(\'' + cls + '\', \'Boys\', \'all\')" style="background:rgba(255,255,255,0.24); color:#fff; padding:2px 6px; border-radius:6px; font-size:0.64rem; font-weight:800;">👦 Boys (' + boysCount + ')</button>' +
@@ -1063,7 +2466,7 @@
                             (isTopper ? '<div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><span class="topper-blink-badge">🏆 TOPPER RANK #' + rankEntry.rank + ' (' + rankEntry.pct + '%)</span><span style="font-size:0.7rem; font-weight:800; color:#b45309;">⭐ High Scorer</span></div>' : '') +
                             '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">' +
                                 '<div style="display:flex; align-items:center; gap:11px;">' +
-                                    '<div class="avatar-box" style="overflow:hidden;">' + renderPersonAvatarHtml(student.photo, student.name) + '</div>' +
+                                    '<div class="avatar-box">' + renderPersonAvatarHtml(student.photo, student.name) + '</div>' +
                                     '<div>' +
                                         '<div style="display:flex; gap:4px; flex-wrap:wrap;"><span class="badge badge-indigo">' + escapeHTML(student.academicYear || '2026') + ' • Roll: ' + escapeHTML(student.rollNo) + '</span><span class="badge ' + (wing === 'Girls' ? 'badge-rose' : 'badge-purple') + '">' + escapeHTML(wing) + ' • Sec ' + escapeHTML(sec) + '</span></div>' +
                                         '<h3 style="font-size:1rem; font-weight:800; margin-top:4px; color:' + (isTopper ? '#b45309' : 'var(--text-main)') + ';">' + escapeHTML(student.name) + '</h3>' +
@@ -1118,7 +2521,6 @@
                 badge.textContent = due === 0 ? 'Fully Paid' : ('Pending ' + formatCurrency(due));
                 badge.className = due === 0 ? 'badge badge-emerald' : 'badge badge-amber';
 
-                // Yearly Exam History inside Student Biodata
                 var examStats = computeStudentExamStats(student, '');
                 var examBadge = document.getElementById('bioStudentOverallExamBadge');
                 if (examBadge) {
@@ -1263,7 +2665,7 @@
                         '<div>' +
                             (onLeave ? '<div style="margin-bottom:8px;"><span class="teacher-leave-blink-text">🚨 ON LEAVE</span></div>' : '') +
                             '<div style="display:flex; align-items:center; gap:12px;">' +
-                                '<div class="avatar-box purple" style="overflow:hidden;">' + renderPersonAvatarHtml(teacher.photo, teacher.name) + '</div>' +
+                                '<div class="avatar-box purple">' + renderPersonAvatarHtml(teacher.photo, teacher.name) + '</div>' +
                                 '<div>' +
                                     '<span class="badge badge-purple">' + escapeHTML(teacher.qualification) + '</span>' +
                                     '<h3 style="font-size:1rem; font-weight:800; margin-top:4px;">' + escapeHTML(teacher.name) + '</h3>' +
@@ -1457,7 +2859,6 @@
                         '<div class="kpi-card" style="background:var(--emerald-soft); border-color:#a7f3d0;"><div><div class="kpi-label" style="color:var(--emerald-dark);">Blinking High Scorers</div><div class="kpi-value" style="color:var(--emerald-dark);">' + topperCount + '</div><div class="kpi-sub">75%+ or Top 3 Rank</div></div></div>';
                 }
 
-                // Subject-wise Test Counts
                 var subjectCounts = {};
                 filteredExams.forEach(function (ex) {
                     var sub = ex.subject || 'General';
@@ -1467,7 +2868,7 @@
                 if (subGrid) {
                     var subKeys = Object.keys(subjectCounts);
                     if (subKeys.length === 0) {
-                        subGrid.innerHTML = '<div class="mini-stat-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">इस अवधि में कोई टेस्ट पेपर दर्ज नहीं है। "+ Add Test Paper & Marks" दबाकर नया टेस्ट जोड़ें।</div>';
+                        subGrid.innerHTML = '<div class="mini-stat-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">इस अवधि में कोई टेस्ट पेपर दर्ज नहीं है।</div>';
                     } else {
                         subGrid.innerHTML = subKeys.map(function (sub) {
                             return '<div class="mini-stat-box" style="background:var(--primary-soft); border-color:#c7d2fe;"><span class="kpi-label" style="color:var(--primary);">' + escapeHTML(sub) + '</span><div style="font-size:1.25rem; font-weight:800; color:var(--primary-dark); margin-top:4px;">' + subjectCounts[sub] + ' Test Papers</div></div>';
@@ -1475,7 +2876,6 @@
                     }
                 }
 
-                // Class Rank Leaderboard
                 var rankBody = document.getElementById('classRankLeaderboardBody');
                 if (rankBody) {
                     if (rankData.list.length === 0) {
@@ -1500,7 +2900,6 @@
                     }
                 }
 
-                // Conducted Test Papers List
                 var countBadge = document.getElementById('conductedTestsCountBadge');
                 if (countBadge) countBadge.textContent = filteredExams.length + ' Tests';
                 var testsBody = document.getElementById('conductedTestsTableBody');

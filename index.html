@@ -513,34 +513,6 @@
                 <div id="classSquareGrid" class="class-square-row-6"></div>
             </div>
 
-            <!-- Class-Wise & Section-Wise Fee Summary Table -->
-            <div class="panel">
-                <div class="panel-header">
-                    <div>
-                        <h3 class="section-title">📊 Class-Wise &amp; Section-Wise Fee Collection Summary</h3>
-                        <p class="section-desc">हर कक्षा और सेक्शन (Sec A &amp; Sec B) का पूरा फीस हिसाब</p>
-                    </div>
-                    <button type="button" class="btn btn-emerald btn-sm" onclick="switchView('reminders')">🚀 1-Click Send Fee Reminders</button>
-                </div>
-                <div class="table-wrap">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Class &amp; Sections</th>
-                                <th class="text-center">Students</th>
-                                <th class="text-right">Expected Fee</th>
-                                <th class="text-right">Collected (जमा)</th>
-                                <th class="text-right">Pending (बकाया)</th>
-                                <th>Collection %</th>
-                                <th class="text-center">Quick Open</th>
-                            </tr>
-                        </thead>
-                        <tbody id="homeFeeSummaryBody"></tbody>
-                        <tfoot id="homeFeeSummaryFoot"></tfoot>
-                    </table>
-                </div>
-            </div>
-
             <!-- Home Page Toppers Showcase & Yadgar Pal (Group Photos & Memories) -->
             <div class="panel" style="padding:18px 20px;">
                 <div class="section-header">
@@ -1845,11 +1817,9 @@
                     '<div class="mini-stat-box" style="background:var(--rose-soft);"><span class="kpi-label">Coaching Expenses</span><div style="font-size:1.2rem;font-weight:800;color:var(--rose);margin-top:3px;">' + formatCurrency(yrExp) + '</div></div>' +
                     '<div class="mini-stat-box" style="background:var(--purple-soft);"><span class="kpi-label">Net Balance</span><div style="font-size:1.2rem;font-weight:800;color:var(--purple);margin-top:3px;">' + formatCurrency(collected - tPaid - tAdv - yrExp) + '</div></div>';
 
-                // Render Class & Section Cards + Summary Table
+                // Render Class & Section Cards
                 var sqGrid = document.getElementById('classSquareGrid');
-                var feeBody = document.getElementById('homeFeeSummaryBody');
                 sqGrid.innerHTML = '';
-                feeBody.innerHTML = '';
 
                 CLASSES.forEach(function (cls) {
                     var clsList = yearStudents.filter(function (s) {
@@ -1863,7 +1833,6 @@
                     var exp = clsList.reduce(function (a, s) { return a + (Number(s.totalFee) || 0); }, 0);
                     var col = clsList.reduce(function (a, s) { return a + (Number(s.paidFee) || 0); }, 0);
                     var due = Math.max(0, exp - col);
-                    var cPct = exp > 0 ? Math.round((col / exp) * 100) : 0;
                     var meta = CLASS_META[cls];
 
                     var card = document.createElement('div');
@@ -1884,22 +1853,7 @@
                         '</div>' +
                         '<div class="sq-bottom"><div><div style="font-size:0.84rem;font-weight:800;">' + formatCurrency(col) + '</div><div style="font-size:0.65rem;opacity:0.9;">Due: ' + formatCurrency(due) + '</div></div><div class="sq-arrow">→</div></div>';
                     sqGrid.appendChild(card);
-
-                    var tr = document.createElement('tr');
-                    tr.onclick = function () { window.openClassView(cls); };
-                    tr.innerHTML =
-                        '<td><strong>Class ' + cls + '</strong> <span style="font-size:0.72rem;color:var(--text-muted);">(Sec A: ' + secACnt + ' | Sec B: ' + secBCnt + ')</span></td>' +
-                        '<td class="text-center"><strong>' + clsList.length + '</strong></td>' +
-                        '<td class="text-right">' + formatCurrency(exp) + '</td>' +
-                        '<td class="text-right" style="color:var(--emerald-dark);font-weight:800;">' + formatCurrency(col) + '</td>' +
-                        '<td class="text-right" style="color:#b45309;font-weight:700;">' + formatCurrency(due) + '</td>' +
-                        '<td><div style="display:flex;align-items:center;gap:8px;"><div class="progress-track"><div class="progress-fill" style="width:' + cPct + '%;"></div></div><span style="font-size:0.74rem;font-weight:800;">' + cPct + '%</span></div></td>' +
-                        '<td class="text-center"><button type="button" class="btn btn-soft-indigo btn-sm" onclick="event.stopPropagation(); openClassView(\'' + cls + '\')">Open Class</button></td>';
-                    feeBody.appendChild(tr);
                 });
-
-                document.getElementById('homeFeeSummaryFoot').innerHTML =
-                    '<tr><td>Grand Total (' + activeYr + ')</td><td class="text-center">' + yearStudents.length + '</td><td class="text-right">' + formatCurrency(expected) + '</td><td class="text-right" style="color:var(--emerald-dark);">' + formatCurrency(collected) + '</td><td class="text-right" style="color:#b45309;">' + formatCurrency(pending) + '</td><td>' + pct + '% Collected</td><td>—</td></tr>';
 
                 renderHomeToppersAndMemories();
             }

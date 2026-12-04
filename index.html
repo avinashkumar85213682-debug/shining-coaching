@@ -394,6 +394,7 @@
                 </nav>
 
                 <div class="header-actions">
+                    <button type="button" class="btn btn-emerald btn-sm" style="font-weight:800; box-shadow:0 3px 10px rgba(5,150,105,0.32);" onclick="openSendClientLiveLinkModal()">📲 Client को Live लिंक भेजें</button>
                     <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openClientOnboardingWizard()">🚀 New Setup</button>
                     <button type="button" id="cloudSyncHeaderBtn" class="btn btn-soft-emerald btn-sm" onclick="openCloudSyncModal()">☁️ Live Sync: savitri26</button>
                     <button type="button" class="btn btn-soft btn-sm" onclick="exportBackupJSON()">⬇ Backup</button>
@@ -1310,6 +1311,58 @@
         </div>
     </div>
 
+    <!-- =========================================================
+         MODAL 12: SEND LIVE LINK TO CLIENT (WHATSAPP & 1-CLICK COPY)
+         ========================================================= -->
+    <div id="sendClientLiveLinkModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('sendClientLiveLinkModal')">
+        <div class="modal-card">
+            <div class="modal-hero" style="background:linear-gradient(135deg, #059669, #0f766e);">
+                <button type="button" class="modal-close" onclick="closeModal('sendClientLiveLinkModal')">✕</button>
+                <span class="sq-pill">📲 1-CLICK CLIENT DEMO &amp; LIVE LINK SHARE</span>
+                <h3 style="font-size:1.22rem; font-weight:800; margin-top:6px;">Client को Live लिंक भेजें</h3>
+                <p style="font-size:0.76rem; opacity:0.92;">क्लाइंट के कोचिंग का नाम और WhatsApp नंबर डालें — उनका ब्रांडेड Live लिंक और पूरा परिचय मैसेज सीधे WhatsApp पर खुल जाएगा!</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Client Coaching Name (क्लाइंट कोचिंग का नाम) *</label>
+                        <input type="text" id="clientShareCoachingName" class="input-control" placeholder="e.g. SAVITRI INSTITUTE" oninput="refreshClientSharePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>Client WhatsApp Number (10 अंकों का नंबर)</label>
+                        <input type="tel" id="clientSharePhoneInput" class="input-control" placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Cloud Room Code (अलग डेटा रूम)</label>
+                        <input type="text" id="clientShareRoomInput" class="input-control" value="savitri26" oninput="refreshClientSharePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>Link Mode (लिंक प्रकार)</label>
+                        <select id="clientShareModeSelect" class="input-control" onchange="refreshClientSharePreview()">
+                            <option value="demo">Demo Link (102 Students &amp; 8 Teachers के साथ)</option>
+                            <option value="clean">Fresh Client Link (नए एडमिशन के लिए खाली)</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Generated Client Live Link (लाइव वेबसाइट लिंक)</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="clientGeneratedLiveUrl" class="input-control" style="flex:1; background:#f8fafc; font-weight:700; color:#047857;" readonly>
+                            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="copyGeneratedClientUrlOnly()">📋 Copy Link</button>
+                        </div>
+                    </div>
+                    <div class="form-group full">
+                        <label>WhatsApp Message Preview (जो क्लाइंट को जाएगा)</label>
+                        <textarea id="clientShareMessagePreview" rows="6" class="input-control" style="font-size:0.8rem; background:#ecfdf5; border-color:#a7f3d0;"></textarea>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-soft" onclick="copyFullClientShareMessage()">📋 Copy Full Message</button>
+                    <button type="button" class="btn btn-emerald" style="font-weight:800;" onclick="sendLiveLinkToClientWhatsApp()">💬 Send on WhatsApp Now →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="receiptPrintModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('receiptPrintModal')">
         <div class="modal-card">
             <div class="panel-header">
@@ -1567,6 +1620,33 @@
             }
 
             var appData = loadAppData();
+
+            function applyUrlClientPresetIfPresent() {
+                try {
+                    var params = new URLSearchParams(window.location.search || '');
+                    var cName = (params.get('client') || '').trim();
+                    var room = (params.get('room') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                    var mode = (params.get('mode') || '').trim();
+                    var changed = false;
+                    if (cName && appData.instituteName !== cName) {
+                        appData.instituteName = cName;
+                        changed = true;
+                    }
+                    if (room && appData.syncRoomId !== room) {
+                        appData.syncRoomId = room;
+                        changed = true;
+                    }
+                    if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
+                        appData.students = [];
+                        appData.expenses = [];
+                        appData.attendance = {};
+                        safeSetStorage('savitri_clean_init_' + (room || cName), '1');
+                        changed = true;
+                    }
+                    if (changed) saveAppData();
+                } catch (e) {}
+            }
+            applyUrlClientPresetIfPresent();
 
             function saveAppData() {
                 safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
@@ -2903,6 +2983,68 @@
                 window.closeModal('clientOnboardingModal');
                 renderDashboard();
                 showToast('Setup complete!', 'success');
+            };
+
+            // =========================================================
+            // CLIENT LIVE LINK GENERATOR & 1-CLICK WHATSAPP SENDER
+            // =========================================================
+            window.openSendClientLiveLinkModal = function () {
+                document.getElementById('clientShareCoachingName').value = appData.instituteName || 'SAVITRI INSTITUTE';
+                document.getElementById('clientSharePhoneInput').value = '';
+                document.getElementById('clientShareRoomInput').value = appData.syncRoomId || 'savitri26';
+                document.getElementById('clientShareModeSelect').value = 'demo';
+                window.refreshClientSharePreview();
+                window.openModal('sendClientLiveLinkModal');
+            };
+
+            window.refreshClientSharePreview = function () {
+                var cName = (document.getElementById('clientShareCoachingName').value || '').trim() || 'SAVITRI INSTITUTE';
+                var room = (document.getElementById('clientShareRoomInput').value || 'savitri26').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'savitri26';
+                var mode = document.getElementById('clientShareModeSelect').value || 'demo';
+                var baseUrl = window.location.href.split('?')[0].split('#')[0];
+                var queryParts = [];
+                if (cName && cName !== 'SAVITRI INSTITUTE') queryParts.push('client=' + encodeURIComponent(cName));
+                if (room && room !== 'savitri26') queryParts.push('room=' + encodeURIComponent(room));
+                if (mode === 'clean') queryParts.push('mode=clean');
+                var finalUrl = baseUrl + (queryParts.length ? ('?' + queryParts.join('&')) : '');
+
+                document.getElementById('clientGeneratedLiveUrl').value = finalUrl;
+                document.getElementById('clientShareMessagePreview').value =
+                    'नमस्ते सर 🙏,\n' +
+                    '*' + cName + '* के लिए तैयार किए गए *Digital Coaching Management Software* का Live लिंक नीचे दिया गया है:\n' +
+                    '🔗 ' + finalUrl + '\n\n' +
+                    '✨ *मुख्य फ़ीचर्स:*\n' +
+                    '✅ नया एडमिशन करते ही *Auto Student & Teacher ID Card* (फोटो के साथ)\n' +
+                    '✅ एडमिशन पर *Automatic WhatsApp Group Join Link*\n' +
+                    '✅ *7-Days Class Routine* (रोज़ 3 विषय × 45 मिनट)\n' +
+                    '✅ *Class-Wise Test Papers & Topper Rank Blink*\n' +
+                    '✅ *1-Click में सभी बकाया छात्रों को हिंदी WhatsApp रिमाइंडर*\n\n' +
+                    'कृपया लिंक पर क्लिक करके चेक करें! धन्यवाद! 🙏';
+            };
+
+            window.copyGeneratedClientUrlOnly = function () {
+                var url = document.getElementById('clientGeneratedLiveUrl').value;
+                copyTextFallback(url);
+                showToast('Client Live Link कॉपी हो गया!', 'success');
+            };
+
+            window.copyFullClientShareMessage = function () {
+                var msg = document.getElementById('clientShareMessagePreview').value;
+                copyTextFallback(msg);
+                showToast('पूरा WhatsApp मैसेज और Live लिंक कॉपी हो गया!', 'success');
+            };
+
+            window.sendLiveLinkToClientWhatsApp = function () {
+                var msg = document.getElementById('clientShareMessagePreview').value;
+                var rawPhone = (document.getElementById('clientSharePhoneInput').value || '').replace(/\D/g, '');
+                copyTextFallback(msg);
+                if (rawPhone.length >= 10) {
+                    var fullPhone = rawPhone.length === 10 ? ('91' + rawPhone) : rawPhone;
+                    window.open('https://wa.me/' + fullPhone + '?text=' + encodeURIComponent(msg), '_blank');
+                } else {
+                    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+                }
+                showToast('Client को Live लिंक भेजने के लिए WhatsApp खुल गया!', 'success');
             };
 
             window.resetTo102DemoData = function () {

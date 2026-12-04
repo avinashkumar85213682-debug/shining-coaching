@@ -1354,11 +1354,13 @@
             }
 
             function makeBannerSVG(title, sub, c1, c2) {
+                var safeTitle = String(title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                var safeSub = String(sub || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">' +
                     '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
                     '<rect width="600" height="320" fill="url(#g)"/>' +
-                    '<text x="300" y="145" font-family="Arial,sans-serif" font-size="28" font-weight="bold" fill="#ffffff" text-anchor="middle">' + title + '</text>' +
-                    '<text x="300" y="185" font-family="Arial,sans-serif" font-size="17" fill="#fef08a" text-anchor="middle">' + sub + '</text>' +
+                    '<text x="300" y="145" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">' + safeTitle + '</text>' +
+                    '<text x="300" y="185" font-family="Arial,sans-serif" font-size="16" fill="#fef08a" text-anchor="middle">' + safeSub + '</text>' +
                     '</svg>';
                 return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
             }
@@ -1867,9 +1869,11 @@
                 var allItems = (appData.toppersShowcase || []).concat(appData.memoriesShowcase || []);
                 grid.innerHTML = allItems.map(function (item) {
                     var isTopper = item.type === 'topper';
+                    var fallbackImg = makeBannerSVG(item.title, appData.instituteName, isTopper ? '#4f46e5' : '#0f766e', isTopper ? '#db2777' : '#2563eb');
+                    var imgSrc = (item.photo && item.photo.indexOf('Excellence in Maths & Science') !== -1) ? fallbackImg : (item.photo || fallbackImg);
                     return '<div class="showcase-card">' +
                         '<div>' +
-                            '<img src="' + item.photo + '" class="showcase-img" alt="Showcase">' +
+                            '<img src="' + imgSrc + '" onerror="this.onerror=null;this.src=\'' + fallbackImg + '\'" class="showcase-img" alt="Showcase">' +
                             '<div style="padding:12px 14px;">' +
                                 '<span class="badge ' + (isTopper ? 'badge-amber' : 'badge-indigo') + '">' + (isTopper ? '🏆 Coaching Topper' : '📸 यादगार पल / Group Photo') + '</span>' +
                                 '<h4 style="font-size:0.96rem; font-weight:800; margin-top:6px;">' + escapeHTML(item.title) + '</h4>' +

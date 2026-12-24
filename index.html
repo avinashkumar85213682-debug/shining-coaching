@@ -1504,8 +1504,14 @@
 
             function ensureAppDataIntegrity() {
                 if (!appData || typeof appData !== 'object') appData = cloneData(DEFAULT_DATA);
-                if (!Array.isArray(appData.students) || appData.students.length === 0) appData.students = cloneData(DEFAULT_DATA.students);
-                if (!Array.isArray(appData.teachers) || appData.teachers.length === 0) appData.teachers = cloneData(DEFAULT_DATA.teachers);
+                               var isCleanModeUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
+                if (!isCleanModeUrl && (!Array.isArray(appData.students) || appData.students.length === 0)) {
+                    appData.students = cloneData(DEFAULT_DATA.students);
+                }
+                if (!isCleanModeUrl && (!Array.isArray(appData.teachers) || appData.teachers.length === 0)) {
+                    appData.teachers = cloneData(DEFAULT_DATA.teachers);
+                }
+
                 if (!Array.isArray(appData.routines) || appData.routines.length === 0) appData.routines = cloneData(DEFAULT_DATA.routines);
                 if (!Array.isArray(appData.testPapers) || appData.testPapers.length === 0) appData.testPapers = cloneData(DEFAULT_DATA.testPapers);
                 if (!Array.isArray(appData.expenses)) appData.expenses = cloneData(DEFAULT_DATA.expenses);

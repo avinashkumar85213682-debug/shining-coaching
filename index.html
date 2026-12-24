@@ -1659,14 +1659,9 @@
                     if (cName) appData.instituteName = cName;
                     if (room) appData.syncRoomId = room;
                    if (mode === 'clean') {
-    appData.students = [];
-    appData.teachers = [];
-    appData.expenses = [];
-    appData.attendance = {};
-    appData.routines = [];
-    appData.testPapers = [];
-    appData.toppersShowcase = [];
-    appData.memoriesShowcase = [];
+   if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
+    appData.students = []; appData.expenses = []; appData.attendance = {};
+    safeSetStorage('savitri_clean_init_' + (room || cName), '1');
 }
 
                     }

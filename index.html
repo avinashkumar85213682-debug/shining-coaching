@@ -2590,19 +2590,36 @@
                 var msg = buildAbsentAlertText(s, dateStr).replace(/\*/g, '');
                 window.location.href = 'sms:' + ph + '?body=' + encodeURIComponent(msg);
             };
-            window.sendAbsentAlertToAllToday = function () {
+                        window.sendAbsentAlertToAllToday = function () {
                 var data = getTodayAbsentStudents();
-                if (data.list.length === 0) { showToast('आज कोई Absent छात्र नहीं है!', 'error'); return; }
+                if (data.list.length === 0) {
+                    showToast('आज कोई Absent छात्र नहीं है!', 'error');
+                    return;
+                }
+
+                var numbers = data.list.map(function (s) {
+                    var ph = String(s.mobile || '').replace(/\D/g, '');
+                    return ph.length > 10 ? ph.slice(-10) : ph;
+                }).filter(function (ph) {
+                    return ph.length === 10;
+                });
+
+                if (numbers.length === 0) {
+                    showToast('Valid mobile numbers नहीं मिले!', 'error');
+                    return;
+                }
+
+                numbers = numbers.filter(function (num, idx, arr) {
+                    return arr.indexOf(num) === idx;
+                });
+
+                var msg = 'नमस्ते, ' + appData.instituteName + ' से सूचित किया जाता है कि आपका बच्चा आज दिनांक ' + data.dateStr + ' को कोचिंग क्लास में अनुपस्थित (Absent) है। धन्यवाद!';
+
                 window.copyAllAbsentMessagesToday();
-                window.sendAbsentWhatsAppAlert(data.list[0].id, data.dateStr);
-                var idx = 1;
-                var timer = setInterval(function () {
-                    if (idx >= Math.min(data.list.length, 10)) { clearInterval(timer); return; }
-                    window.sendAbsentWhatsAppAlert(data.list[idx].id, data.dateStr);
-                    idx++;
-                }, 1400);
-                showToast('सिर्फ Absent छात्रों के लिए WhatsApp Alert खुल रहा है!', 'success');
+                window.location.href = 'sms:' + numbers.join(',') + '?body=' + encodeURIComponent(msg);
+                showToast('📩 ' + numbers.length + ' Absent parents के साथ SMS ऐप खुल रहा है!', 'success');
             };
+
             window.copyAllAbsentMessagesToday = function () {
                 var data = getTodayAbsentStudents();
                 if (data.list.length === 0) { showToast('कोई Absent छात्र नहीं मिला।', 'error'); return; }

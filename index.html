@@ -1539,6 +1539,12 @@
             window.pushDataToCloudNow = pushDataToCloudNow;
 
             function pullDataFromCloudOnLoad() {
+                                var isCleanModeUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
+                if (isCleanModeUrl && !safeGetStorage('savitri_clean_init_' + getActiveSyncRoom())) {
+                    safeSetStorage('savitri_clean_init_' + getActiveSyncRoom(), '1');
+                    pushDataToCloudNow();
+                    return;
+                }
                 var room = getActiveSyncRoom();
                 fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json?t=' + Date.now(), {
                     cache: 'no-store'
@@ -1654,7 +1660,8 @@
                     if (cName) appData.instituteName = cName;
                     if (room) appData.syncRoomId = room;
                     if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
-                        appData.students = []; appData.expenses = []; appData.attendance = {};
+                        appData.students = []; appData.teachers = []; appData.expenses = []; appData.attendance = {}; appData.routines = []; appData.testPapers = []; appData.toppersShowcase = []; appData.memoriesShowcase = [];
+
                         safeSetStorage('savitri_clean_init_' + (room || cName), '1');
                     }
                     if (role === 'teacher') currentUserRole = 'teacher';
@@ -1664,11 +1671,18 @@
 
             function applyRoleVisibility() {
                 var isTeacher = currentUserRole === 'teacher';
-                var adminEls = document.querySelectorAll('.admin-only-el');
-                for (var i = 0; i < adminEls.length; i++) {
-                    if (isTeacher) adminEls[i].classList.add('hidden');
-                    else adminEls[i].classList.remove('hidden');
-                }
+             var isClientLink = new URLSearchParams(window.location.search || '').get('mode') === 'clean' || new URLSearchParams(window.location.search || '').has('client');
+var brandingNav = document.getElementById('nav-whitelabel');
+if (brandingNav) {
+    if (isTeacher || isClientLink) brandingNav.classList.add('hidden');
+    else brandingNav.classList.remove('hidden');
+}
+var resetBtn = document.querySelector('button[onclick="resetTo102DemoData()"]');
+if (resetBtn) {
+    if (isTeacher || isClientLink) resetBtn.classList.add('hidden');
+    else resetBtn.classList.remove('hidden');
+}
+
                 var dashNav = document.getElementById('nav-dashboard');
                 if (dashNav) {
                     if (isTeacher) dashNav.classList.add('hidden');

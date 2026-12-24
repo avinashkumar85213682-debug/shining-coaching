@@ -1514,8 +1514,9 @@ var STORAGE_KEY = 'savitri_institute_portal_v7' + (urlRoomForKey ? '_' + urlRoom
                     appData.teachers = cloneData(DEFAULT_DATA.teachers);
                 }
 
-                if (!Array.isArray(appData.routines) || appData.routines.length === 0) appData.routines = cloneData(DEFAULT_DATA.routines);
-                if (!Array.isArray(appData.testPapers) || appData.testPapers.length === 0) appData.testPapers = cloneData(DEFAULT_DATA.testPapers);
+               if (!isCleanModeUrl && (!Array.isArray(appData.routines) || appData.routines.length === 0)) appData.routines = cloneData(DEFAULT_DATA.routines);
+if (!isCleanModeUrl && (!Array.isArray(appData.testPapers) || appData.testPapers.length === 0)) appData.testPapers = cloneData(DEFAULT_DATA.testPapers);
+
                 if (!Array.isArray(appData.expenses)) appData.expenses = cloneData(DEFAULT_DATA.expenses);
                 if (!appData.attendance || typeof appData.attendance !== 'object') appData.attendance = {};
                 if (!Array.isArray(appData.academicYears) || appData.academicYears.length === 0) appData.academicYears = ["2025", "2026", "2027"];

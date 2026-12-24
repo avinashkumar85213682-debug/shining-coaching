@@ -1127,13 +1127,27 @@
 
     <div id="instituteNameModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('instituteNameModal')">
         <div class="modal-card sm">
-            <div class="panel-header"><h3 style="font-size:1rem; font-weight:800;">✏️ Edit Institute Details</h3><button type="button" class="btn btn-soft btn-sm" onclick="closeModal('instituteNameModal')">✕</button></div>
+            <div class="panel-header"><h3 style="font-size:1rem; font-weight:800;">✏️ Edit Institute Name &amp; Logo</h3><button type="button" class="btn btn-soft btn-sm" onclick="closeModal('instituteNameModal')">✕</button></div>
             <div class="modal-body">
+                <div style="display:flex; align-items:center; gap:12px; background:var(--bg-subtle); padding:10px 12px; border-radius:12px; border:1px solid var(--border-color);">
+                    <div id="instituteLogoPreviewBox" style="width:58px; height:58px; border-radius:12px; background:#e0e7ff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; overflow:hidden; border:1px solid #c7d2fe; flex-shrink:0;">🎓</div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <strong style="font-size:0.82rem;">Institute Logo / Image</strong>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                📷 Upload Logo
+                                <input type="file" accept="image/*" style="display:none;" onchange="handleInstituteLogoUpload(event)">
+                            </label>
+                            <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeInstituteLogo()">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="instituteLogoDataInput">
                 <div class="form-group"><label>Institute Name</label><input type="text" id="instituteNameInput" class="input-control"></div>
                 <div class="form-group"><label>Subtitle</label><input type="text" id="instituteTaglineInput" class="input-control"></div>
                 <div class="form-group"><label>Address</label><input type="text" id="instituteAddressInput" class="input-control"></div>
                 <div class="form-group"><label>Phone</label><input type="text" id="institutePhoneInput" class="input-control"></div>
-                <button type="button" class="btn btn-primary" onclick="saveInstituteName()">Save</button>
+                <button type="button" class="btn btn-primary" onclick="saveInstituteName()">Save Name &amp; Logo</button>
             </div>
         </div>
     </div>
@@ -1460,7 +1474,7 @@ var STORAGE_KEY = 'savitri_institute_portal_v7' + (urlRoomForKey ? '_' + urlRoom
             }
 
             // --- LIVE CLOUD SYNC PATCH ---
-            var FIREBASE_DB_URL = 'https://parikshabook-86864-default-rtdb.firebaseio.com';
+            var FIREBASE_DB_URL = 'https://savitri-digital-library-default-rtdb.asia-southeast1.firebasedatabase.app';
             var cloudPushTimer = null;
 
             function getActiveSyncRoom() {
@@ -1485,7 +1499,7 @@ var STORAGE_KEY = 'savitri_institute_portal_v7' + (urlRoomForKey ? '_' + urlRoom
                 var room = getActiveSyncRoom();
                 var btn = document.getElementById('cloudSyncHeaderBtn');
                 if (btn) btn.textContent = '⏳ Syncing...';
-                fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json', {
+                fetch(FIREBASE_DB_URL + '/rooms/' + encodeURIComponent(room) + '.json', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(appData)
@@ -1507,7 +1521,7 @@ var STORAGE_KEY = 'savitri_institute_portal_v7' + (urlRoomForKey ? '_' + urlRoom
                     return;
                 }
                 var room = getActiveSyncRoom();
-                fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json?t=' + Date.now(), {
+                fetch(FIREBASE_DB_URL + '/rooms/' + encodeURIComponent(room) + '.json?t=' + Date.now(), {
                     cache: 'no-store'
                 }).then(function (res) {
                     return res.json();
@@ -1763,6 +1777,19 @@ if (resetBtn) {
             function renderDashboard() {
                 ensureAppDataIntegrity();
                 document.getElementById('instituteTitleDisplay').textContent = appData.instituteName || 'SAVITRI INSTITUTE';
+                var headerLogoImg = document.getElementById('headerLogoImg');
+                var headerDefaultSvg = document.getElementById('headerDefaultSvg');
+                if (headerLogoImg && headerDefaultSvg) {
+                    if (appData.instituteLogo) {
+                        headerLogoImg.src = appData.instituteLogo;
+                        headerLogoImg.classList.remove('hidden');
+                        headerDefaultSvg.classList.add('hidden');
+                    } else {
+                        headerLogoImg.removeAttribute('src');
+                        headerLogoImg.classList.add('hidden');
+                        headerDefaultSvg.classList.remove('hidden');
+                    }
+                }
                 document.getElementById('instituteSubtitleDisplay').textContent = appData.instituteTagline || '';
                 document.getElementById('nav-teacher-count').textContent = appData.teachers.length;
                 var activeYr = appData.selectedYear || '2026';
@@ -2033,6 +2060,8 @@ if (resetBtn) {
                 }
             };
             window.openAddTestPaperModal = function (cls) {
+                cls = cls || currentSelectedClass || '7th';
+                syncClassAndSectionDropdowns();
                 document.getElementById('testPaperModalTitle').textContent = '📝 Add New Test Paper';
                 document.getElementById('formTestId').value = '';
                 document.getElementById('formTestFileData').value = '';
@@ -2040,7 +2069,16 @@ if (resetBtn) {
                 document.getElementById('formTestFileType').value = '';
                 document.getElementById('formTestFilePreview').textContent = '';
                 var fi = document.getElementById('formTestFileInput'); if (fi) fi.value = '';
-                document.getElementById('formTestClass').value = cls || currentSelectedClass || '7th';
+                var clsSel = document.getElementById('formTestClass');
+                if (clsSel) {
+                    if (!Array.from(clsSel.options).some(function (o) { return o.value === cls; })) {
+                        var opt = document.createElement('option');
+                        opt.value = cls;
+                        opt.textContent = 'Class ' + cls;
+                        clsSel.appendChild(opt);
+                    }
+                    clsSel.value = cls;
+                }
                 document.getElementById('formTestSubject').value = '';
                 document.getElementById('formTestTitle').value = '';
                 document.getElementById('formTestDate').value = new Date().toISOString().split('T')[0];
@@ -2316,15 +2354,26 @@ if (resetBtn) {
             window.printGeneratedIdCard = function () { window.print(); };
 
             window.openAddStudentModal = function (cls) {
-                cls = cls || '7th';
+                cls = cls || currentSelectedClass || '7th';
+                syncClassAndSectionDropdowns();
                 document.getElementById('studentFormTitle').textContent = 'Add New Student (Auto ID Card & Group Join)';
                 document.getElementById('studentForm').reset();
                 document.getElementById('formStudentId').value = '';
                 document.getElementById('formStudentPhotoData').value = '';
                 document.getElementById('studentPhotoPreviewBox').innerHTML = 'PHOTO';
-                document.getElementById('formStudentClass').value = cls;
-                var prefix = cls.replace('th', '');
+                var clsSel = document.getElementById('formStudentClass');
+                if (clsSel) {
+                    if (!Array.from(clsSel.options).some(function (o) { return o.value === cls; })) {
+                        var opt = document.createElement('option');
+                        opt.value = cls;
+                        opt.textContent = 'Class ' + cls;
+                        clsSel.appendChild(opt);
+                    }
+                    clsSel.value = cls;
+                }
+                var prefix = String(cls).replace(/th$/i, '');
                 document.getElementById('formStudentRoll').value = prefix + String(appData.students.filter(function (s) { return s.className === cls; }).length + 1).padStart(2, '0');
+                document.getElementById('formStudentYear').value = appData.selectedYear || '2026';
                 window.openModal('studentFormModal');
             };
             window.openEditStudentModal = function (studentId) {
@@ -2692,11 +2741,34 @@ if (resetBtn) {
                 });
                 var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'savitri_institute_students.csv'; a.click();
             };
+            window.handleInstituteLogoUpload = function (event) {
+                var file = event.target.files && event.target.files[0];
+                if (!file) return;
+                resizeImageToDataUrl(file, function (dataUrl) {
+                    var inp = document.getElementById('instituteLogoDataInput');
+                    var box = document.getElementById('instituteLogoPreviewBox');
+                    if (inp) inp.value = dataUrl;
+                    if (box) box.innerHTML = '<img src="' + dataUrl + '" style="width:100%;height:100%;object-fit:cover;">';
+                    showToast('Logo ready! Save पर क्लिक करें।', 'success');
+                });
+            };
+            window.removeInstituteLogo = function () {
+                var inp = document.getElementById('instituteLogoDataInput');
+                var box = document.getElementById('instituteLogoPreviewBox');
+                if (inp) inp.value = '';
+                if (box) box.innerHTML = '🎓';
+                showToast('Logo removed! Save पर क्लिक करें।', 'success');
+            };
             window.openInstituteEditModal = function () {
                 document.getElementById('instituteNameInput').value = appData.instituteName || '';
                 document.getElementById('instituteTaglineInput').value = appData.instituteTagline || '';
                 document.getElementById('instituteAddressInput').value = appData.instituteAddress || '';
                 document.getElementById('institutePhoneInput').value = appData.institutePhone || '';
+                var logoVal = appData.instituteLogo || '';
+                var logoInp = document.getElementById('instituteLogoDataInput');
+                var logoBox = document.getElementById('instituteLogoPreviewBox');
+                if (logoInp) logoInp.value = logoVal;
+                if (logoBox) logoBox.innerHTML = logoVal ? '<img src="' + logoVal + '" style="width:100%;height:100%;object-fit:cover;">' : '🎓';
                 window.openModal('instituteNameModal');
             };
             window.saveInstituteName = function () {
@@ -2704,7 +2776,9 @@ if (resetBtn) {
                 appData.instituteTagline = document.getElementById('instituteTaglineInput').value.trim() || appData.instituteTagline;
                 appData.instituteAddress = document.getElementById('instituteAddressInput').value.trim();
                 appData.institutePhone = document.getElementById('institutePhoneInput').value.trim();
-                saveAppData(); renderDashboard(); window.closeModal('instituteNameModal'); showToast('Institute details updated!', 'success');
+                var logoInp = document.getElementById('instituteLogoDataInput');
+                if (logoInp) appData.instituteLogo = logoInp.value || '';
+                saveAppData(); renderDashboard(); window.closeModal('instituteNameModal'); showToast('Institute name & logo updated!', 'success');
             };
             window.saveWhiteLabelPanelForm = function (event) {
                 event.preventDefault();

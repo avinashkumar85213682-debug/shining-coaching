@@ -615,7 +615,7 @@
             <div class="toolbar-bar">
                 <div>
                     <h2 class="section-title">📋 Daily Student Attendance (दैनिक छात्र उपस्थिति)</h2>
-                    <p class="section-desc">हाजिरी लगाएं और अनुपस्थित (Absent) छात्रों के अभिभावक को SMS/WhatsApp अलर्ट भेजें</p>
+                    <p class="section-desc">हाजिरी लगाएं और अनुपस्थित (Absent) छात्रों के अभिभावक को WhatsApp अलर्ट भेजें</p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                     <select id="attendanceYearSelect" class="input-control" onchange="renderAttendanceView()"></select>
@@ -639,7 +639,7 @@
                         <option value="B">Section B</option>
                     </select>
                     <button type="button" class="btn btn-emerald btn-sm" onclick="markAllClassPresent()">✓ Mark All Present</button>
-                    <button type="button" class="btn btn-amber btn-sm" style="font-weight:800;" onclick="sendAbsentAlertToAllToday()">📩 1-Click Free Bulk SMS (Only Absent)</button>
+                    <button type="button" class="btn btn-amber btn-sm" style="font-weight:800;" onclick="sendAbsentAlertToAllToday()">🚀 1-Click Send Absent Alert (Only Absent)</button>
                     <button type="button" class="btn btn-soft-indigo btn-sm" onclick="copyAllAbsentMessagesToday()">📋 Copy Absent Msg</button>
                 </div>
             </div>
@@ -1504,27 +1504,17 @@
 
             function ensureAppDataIntegrity() {
                 if (!appData || typeof appData !== 'object') appData = cloneData(DEFAULT_DATA);
-                var isCleanModeUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
+                               var isCleanModeUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
                 if (!isCleanModeUrl && (!Array.isArray(appData.students) || appData.students.length === 0)) {
                     appData.students = cloneData(DEFAULT_DATA.students);
                 }
                 if (!isCleanModeUrl && (!Array.isArray(appData.teachers) || appData.teachers.length === 0)) {
                     appData.teachers = cloneData(DEFAULT_DATA.teachers);
                 }
-                if (!isCleanModeUrl && (!Array.isArray(appData.routines) || appData.routines.length === 0)) {
-                    appData.routines = cloneData(DEFAULT_DATA.routines);
-                }
-                if (!isCleanModeUrl && (!Array.isArray(appData.testPapers) || appData.testPapers.length === 0)) {
-                    appData.testPapers = cloneData(DEFAULT_DATA.testPapers);
-                }
-                if (!isCleanModeUrl && !Array.isArray(appData.expenses)) {
-                    appData.expenses = cloneData(DEFAULT_DATA.expenses);
-                }
-                if (!Array.isArray(appData.students)) appData.students = [];
-                if (!Array.isArray(appData.teachers)) appData.teachers = [];
-                if (!Array.isArray(appData.routines)) appData.routines = [];
-                if (!Array.isArray(appData.testPapers)) appData.testPapers = [];
-                if (!Array.isArray(appData.expenses)) appData.expenses = [];
+
+                if (!Array.isArray(appData.routines) || appData.routines.length === 0) appData.routines = cloneData(DEFAULT_DATA.routines);
+                if (!Array.isArray(appData.testPapers) || appData.testPapers.length === 0) appData.testPapers = cloneData(DEFAULT_DATA.testPapers);
+                if (!Array.isArray(appData.expenses)) appData.expenses = cloneData(DEFAULT_DATA.expenses);
                 if (!appData.attendance || typeof appData.attendance !== 'object') appData.attendance = {};
                 if (!Array.isArray(appData.academicYears) || appData.academicYears.length === 0) appData.academicYears = ["2025", "2026", "2027"];
                 if (!appData.selectedYear) appData.selectedYear = "2026";
@@ -1664,14 +1654,7 @@
                     if (cName) appData.instituteName = cName;
                     if (room) appData.syncRoomId = room;
                     if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
-                        appData.students = [];
-                        appData.teachers = [];
-                        appData.expenses = [];
-                        appData.attendance = {};
-                        appData.routines = [];
-                        appData.testPapers = [];
-                        appData.toppersShowcase = [];
-                        appData.memoriesShowcase = [];
+                        appData.students = []; appData.expenses = []; appData.attendance = {};
                         safeSetStorage('savitri_clean_init_' + (room || cName), '1');
                     }
                     if (role === 'teacher') currentUserRole = 'teacher';
@@ -2613,7 +2596,7 @@
                 var msg = buildAbsentAlertText(s, dateStr).replace(/\*/g, '');
                 window.location.href = 'sms:' + ph + '?body=' + encodeURIComponent(msg);
             };
-            window.sendAbsentAlertToAllToday = function () {
+                        window.sendAbsentAlertToAllToday = function () {
                 var data = getTodayAbsentStudents();
                 if (data.list.length === 0) {
                     showToast('आज कोई Absent छात्र नहीं है!', 'error');
@@ -2750,16 +2733,7 @@
                 appData.instituteName = document.getElementById('wizCoachingName').value.trim();
                 appData.instituteAddress = document.getElementById('wizAddress').value.trim();
                 appData.institutePhone = document.getElementById('wizPhone').value.trim();
-                if (document.getElementById('wizDataMode').value === 'clean') {
-                    appData.students = [];
-                    appData.teachers = [];
-                    appData.expenses = [];
-                    appData.attendance = {};
-                    appData.routines = [];
-                    appData.testPapers = [];
-                    appData.toppersShowcase = [];
-                    appData.memoriesShowcase = [];
-                }
+                if (document.getElementById('wizDataMode').value === 'clean') appData.students = [];
                 saveAppData(); window.closeModal('clientOnboardingModal'); renderDashboard(); showToast('Setup complete!', 'success');
             };
             window.openSendClientLiveLinkModal = function () {
@@ -2829,3 +2803,4 @@
     </script>
 </body>
 </html>
+

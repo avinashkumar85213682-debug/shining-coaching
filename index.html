@@ -669,6 +669,52 @@
             </div>
         </div>
 
+        <!-- VIEW 6: REMINDERS -->
+        <div id="view-reminders" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">🔔 Bulk Fee Reminders (बकाया फीस रिमाइंडर)</h2>
+                    <p class="section-desc">सभी बकाया छात्रों को एक क्लिक में WhatsApp या SMS रिमाइंडर भेजें</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <select id="reminderClassFilter" class="input-control" onchange="renderBulkRemindersView()">
+                        <option value="all">All Classes</option>
+                    </select>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="sendBulkFeeAlertsInOneClick()">🚀 1-Click Send Bulk Alert</button>
+                    <button type="button" class="btn btn-soft-indigo btn-sm" onclick="copyAllDueReminderMessages()">📋 Copy All Msg</button>
+                </div>
+            </div>
+            <div id="bulkRemindersContainer" class="cards-grid"></div>
+        </div>
+
+        <!-- VIEW 7: EXPENSES -->
+        <div id="view-expenses" class="section-stack hidden">
+            <div class="toolbar-bar">
+                <div>
+                    <h2 class="section-title">💸 Coaching Expenses (मासिक खर्च)</h2>
+                    <p class="section-desc">कमरे का किराया, बिजली, प्रिंटिंग और अन्य खर्चों का हिसाब</p>
+                </div>
+                <button type="button" class="btn btn-amber btn-sm" onclick="openAddExpenseModal()">+ Add Expense</button>
+            </div>
+            <div class="panel">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Paid To</th>
+                                <th class="text-right">Amount</th>
+                                <th class="text-center">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseEntriesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- VIEW 8: EXCEL / CSV -->
         <div id="view-excel" class="section-stack hidden">
             <div class="toolbar-bar">
@@ -990,6 +1036,25 @@
         </div>
     </div>
 
+    <div id="testMarksEntryModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('testMarksEntryModal')">
+        <div class="modal-card">
+            <div class="panel-header">
+                <div>
+                    <h3 id="marksEntryModalTitle" style="font-size:1rem; font-weight:800;">Marks Entry</h3>
+                    <p id="marksEntryModalSub" style="font-size:0.75rem; color:var(--text-muted);"></p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('testMarksEntryModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="marksEntryStudentRows" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-soft" onclick="closeModal('testMarksEntryModal')">Cancel</button>
+                    <button type="button" class="btn btn-emerald" onclick="saveTestMarksEntry()">✓ Save All Marks</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="manageClassesModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('manageClassesModal')">
         <div class="modal-card sm">
             <div class="panel-header">
@@ -1098,7 +1163,10 @@
             <div class="modal-hero"><button type="button" class="modal-close" onclick="closeModal('cloudSyncModal')">✕</button><h3 style="font-size:1.15rem; font-weight:800;">☁️ Savitri Live Cloud Sync</h3></div>
             <div class="modal-body">
                 <div class="form-group"><label>Cloud Room Code</label><input type="text" id="syncRoomIdInput" class="input-control" value="savitri26"></div>
-                <button type="button" class="btn btn-primary" onclick="saveAndConnectSyncRoom()">🔗 Connect Room</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveAndConnectSyncRoom()">🔗 Connect Room</button>
+                    <button type="button" class="btn btn-emerald" style="flex:1;" onclick="pushDataToCloudNow()">⬆️ Push Now</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1425,9 +1493,86 @@
                 memoryStorageFallback = val;
                 try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
             }
+
+            // --- LIVE CLOUD SYNC PATCH ---
+            var FIREBASE_DB_URL = 'https://parikshabook-86864-default-rtdb.firebaseio.com';
+            var cloudPushTimer = null;
+
+            function getActiveSyncRoom() {
+                return (appData && appData.syncRoomId ? appData.syncRoomId : 'savitri26').replace(/[^a-zA-Z0-9_-]/g, '') || 'savitri26';
+            }
+
+            function ensureAppDataIntegrity() {
+                if (!appData || typeof appData !== 'object') appData = cloneData(DEFAULT_DATA);
+                if (!Array.isArray(appData.students) || appData.students.length === 0) appData.students = cloneData(DEFAULT_DATA.students);
+                if (!Array.isArray(appData.teachers) || appData.teachers.length === 0) appData.teachers = cloneData(DEFAULT_DATA.teachers);
+                if (!Array.isArray(appData.routines) || appData.routines.length === 0) appData.routines = cloneData(DEFAULT_DATA.routines);
+                if (!Array.isArray(appData.testPapers) || appData.testPapers.length === 0) appData.testPapers = cloneData(DEFAULT_DATA.testPapers);
+                if (!Array.isArray(appData.expenses)) appData.expenses = cloneData(DEFAULT_DATA.expenses);
+                if (!appData.attendance || typeof appData.attendance !== 'object') appData.attendance = {};
+                if (!Array.isArray(appData.academicYears) || appData.academicYears.length === 0) appData.academicYears = ["2025", "2026", "2027"];
+                if (!appData.selectedYear) appData.selectedYear = "2026";
+            }
+
+            function pushDataToCloudNow() {
+                var room = getActiveSyncRoom();
+                var btn = document.getElementById('cloudSyncHeaderBtn');
+                if (btn) btn.textContent = '⏳ Syncing...';
+                fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appData)
+                }).then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (btn) btn.textContent = '☁️ Live Sync: ' + room;
+                    showToast('Cloud synced (' + room + ')', 'success');
+                }).catch(function () {
+                    if (btn) btn.textContent = '⚠️ Offline: ' + room;
+                });
+            }
+            window.pushDataToCloudNow = pushDataToCloudNow;
+
+            function pullDataFromCloudOnLoad() {
+                var room = getActiveSyncRoom();
+                fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json?t=' + Date.now(), {
+                    cache: 'no-store'
+                }).then(function (res) {
+                    return res.json();
+                }).then(function (cloud) {
+                    if (cloud && Array.isArray(cloud.students) && cloud.students.length > 0) {
+                        appData = cloud;
+                        ensureAppDataIntegrity();
+                        safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
+                        if (Array.isArray(appData.customClasses) && appData.customClasses.length) {
+                            appData.customClasses.forEach(function (c) {
+                                if (CLASSES.indexOf(c) === -1) {
+                                    CLASSES.push(c);
+                                    CLASS_META[c] = { gradClass: 'grad-7th', badgeBg: '#eff6ff', badgeColor: '#1d4ed8', emoji: '📘' };
+                                }
+                            });
+                        }
+                        syncClassAndSectionDropdowns();
+                        if (currentUserRole === 'teacher') {
+                            renderAttendanceView();
+                            renderDedicatedRoutineView();
+                            renderDedicatedTestsView();
+                        } else {
+                            renderDashboard();
+                        }
+                        var btn = document.getElementById('cloudSyncHeaderBtn');
+                        if (btn) btn.textContent = '☁️ Live Sync: ' + room;
+                    } else if (currentUserRole === 'admin') {
+                        pushDataToCloudNow();
+                    }
+                }).catch(function () {});
+            }
+
             function saveAppData() {
                 safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
+                clearTimeout(cloudPushTimer);
+                cloudPushTimer = setTimeout(pushDataToCloudNow, 400);
             }
+
             function loadAppData() {
                 try {
                     var raw = safeGetStorage(STORAGE_KEY);
@@ -1441,6 +1586,7 @@
                 return fresh;
             }
             var appData = loadAppData();
+            ensureAppDataIntegrity();
 
             function computeClassRankings(cls) {
                 var clsTests = (appData.testPapers || []).filter(function (tp) { return tp.className === cls; });
@@ -1612,8 +1758,9 @@
             }
 
             function renderDashboard() {
-                document.getElementById('instituteTitleDisplay').textContent = appData.instituteName;
-                document.getElementById('instituteSubtitleDisplay').textContent = appData.instituteTagline;
+                ensureAppDataIntegrity();
+                document.getElementById('instituteTitleDisplay').textContent = appData.instituteName || 'SAVITRI INSTITUTE';
+                document.getElementById('instituteSubtitleDisplay').textContent = appData.instituteTagline || '';
                 document.getElementById('nav-teacher-count').textContent = appData.teachers.length;
                 var activeYr = appData.selectedYear || '2026';
                 populateYearDropdowns(activeYr);
@@ -1779,7 +1926,7 @@
                 var targetClasses = clsFilter === 'all' ? CLASSES : [clsFilter];
                 box.innerHTML = targetClasses.map(function (cls) {
                     var rows = (appData.routines || []).filter(function (r) { return r.day === currentSelectedRoutineDay && r.className === cls; });
-                    var meta = CLASS_META[cls];
+                    var meta = CLASS_META[cls] || { badgeBg: '#eff6ff', badgeColor: '#1d4ed8' };
                     return '<div class="panel" style="padding:14px 16px;">' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
                             '<span class="badge" style="background:' + meta.badgeBg + '; color:' + meta.badgeColor + '; font-weight:900;">Class ' + cls + ' • ' + currentSelectedRoutineDay + '</span>' +
@@ -2548,11 +2695,14 @@
                 appData.instituteAddress = document.getElementById('wlInstituteAddress').value.trim();
                 saveAppData(); renderDashboard(); showToast('Branding saved!', 'success');
             };
-            window.openCloudSyncModal = function () { window.openModal('cloudSyncModal'); };
+            window.openCloudSyncModal = function () {
+                document.getElementById('syncRoomIdInput').value = getActiveSyncRoom();
+                window.openModal('cloudSyncModal');
+            };
             window.saveAndConnectSyncRoom = function () {
                 appData.syncRoomId = document.getElementById('syncRoomIdInput').value.trim() || 'savitri26';
                 document.getElementById('cloudSyncHeaderBtn').textContent = '☁️ Live Sync: ' + appData.syncRoomId;
-                saveAppData(); window.closeModal('cloudSyncModal'); showToast('Connected to room: ' + appData.syncRoomId, 'success');
+                saveAppData(); pullDataFromCloudOnLoad(); window.closeModal('cloudSyncModal'); showToast('Connected to room: ' + appData.syncRoomId, 'success');
             };
             window.openClientOnboardingWizard = function () { window.openModal('clientOnboardingModal'); };
             window.completeClientOnboarding = function (event) {
@@ -2577,7 +2727,7 @@
                 var baseUrl = window.location.href.split('?')[0].split('#')[0];
                 var q = [];
                 if (cName !== 'SAVITRI INSTITUTE') q.push('client=' + encodeURIComponent(cName));
-                if (room !== 'savitri26') q.push('room=' + encodeURIComponent(room));
+                if (room) q.push('room=' + encodeURIComponent(room));
                 if (mode === 'teacher') q.push('role=teacher'); else if (mode === 'clean') q.push('mode=clean');
                 var finalUrl = baseUrl + (q.length ? ('?' + q.join('&')) : '');
                 document.getElementById('clientGeneratedLiveUrl').value = finalUrl;
@@ -2598,7 +2748,7 @@
             window.importBackupJSON = function (event) {
                 var f = event.target.files && event.target.files[0]; if (!f) return;
                 var r = new FileReader();
-                r.onload = function (e) { try { var p = JSON.parse(e.target.result); if (p && Array.isArray(p.students)) { appData = p; saveAppData(); renderDashboard(); showToast('Backup restored!', 'success'); } } catch (err) { showToast('Invalid backup file', 'error'); } };
+                r.onload = function (e) { try { var p = JSON.parse(e.target.result); if (p && Array.isArray(p.students)) { appData = p; ensureAppDataIntegrity(); saveAppData(); renderDashboard(); showToast('Backup restored!', 'success'); } } catch (err) { showToast('Invalid backup file', 'error'); } };
                 r.readAsText(f);
             };
             window.openModal = function (id) { var el = document.getElementById(id); if (el) el.classList.remove('hidden'); };
@@ -2624,6 +2774,8 @@
             syncClassAndSectionDropdowns();
             if (currentUserRole === 'teacher') window.switchView('attendance');
             else renderDashboard();
+
+            pullDataFromCloudOnLoad();
         })();
     </script>
 </body>

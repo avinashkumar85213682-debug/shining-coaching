@@ -1597,7 +1597,18 @@ if (!isCleanModeUrl && (!Array.isArray(appData.testPapers) || appData.testPapers
 
                     }
                 } catch (e) {}
+                var isCleanUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
                 var fresh = cloneData(DEFAULT_DATA);
+                if (isCleanUrl) {
+                    fresh.students = [];
+                    fresh.teachers = [];
+                    fresh.expenses = [];
+                    fresh.attendance = {};
+                    fresh.routines = [];
+                    fresh.testPapers = [];
+                    fresh.toppersShowcase = [];
+                    fresh.memoriesShowcase = [];
+                }
                 safeSetStorage(STORAGE_KEY, JSON.stringify(fresh));
                 return fresh;
             }
@@ -1664,9 +1675,19 @@ if (!isCleanModeUrl && (!Array.isArray(appData.testPapers) || appData.testPapers
                     if (cName) appData.instituteName = cName;
                     if (room) appData.syncRoomId = room;
                     if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
-                        appData.students = []; appData.teachers = []; appData.expenses = []; appData.attendance = {}; appData.routines = []; appData.testPapers = []; appData.toppersShowcase = []; appData.memoriesShowcase = [];
-
+                        appData.students = [];
+                        appData.teachers = [];
+                        appData.expenses = [];
+                        appData.attendance = {};
+                        appData.routines = [];
+                        appData.testPapers = [];
+                        appData.toppersShowcase = [];
+                        appData.memoriesShowcase = [];
                         safeSetStorage('savitri_clean_init_' + (room || cName), '1');
+                        safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
+                        if (typeof pushDataToCloudNow === 'function') {
+                            setTimeout(pushDataToCloudNow, 200);
+                        }
                     }
                     if (role === 'teacher') currentUserRole = 'teacher';
                 } catch (e) {}
@@ -2821,5 +2842,6 @@ if (resetBtn) {
     </script>
 </body>
 </html>
+
 
 

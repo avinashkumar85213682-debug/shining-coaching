@@ -1537,8 +1537,13 @@
                 });
             }
             window.pushDataToCloudNow = pushDataToCloudNow;
+                                       function pullDataFromCloudOnLoad() {
+                var isCleanModeUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
+                if (isCleanModeUrl) {
+                    pushDataToCloudNow();
+                    return;
+                }
 
-            function pullDataFromCloudOnLoad() {
                 var room = getActiveSyncRoom();
                 fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json?t=' + Date.now(), {
                     cache: 'no-store'

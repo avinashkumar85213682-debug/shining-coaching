@@ -540,7 +540,8 @@
                     <button type="button" id="tab-class-11th" class="class-pill-btn" onclick="openClassView('11th')">11th</button>
                     <button type="button" id="tab-class-12th" class="class-pill-btn" onclick="openClassView('12th')">12th</button>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="openAddStudentModal(currentSelectedClass)">+ Add Student (<span id="addBtnClassLabel">7th</span>)</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openAddStudentModal(window.currentSelectedClass || '7th')">+ Add Student (<span id="addBtnClassLabel">7th</span>)</button>
+
             </div>
 
             <div class="batch-switcher-bar">
@@ -562,7 +563,8 @@
                         <h3 class="section-title">📝 Class <span class="dyn-cls-lbl">7th</span> Monthly &amp; Yearly Test Papers (इस कक्षा के टेस्ट पेपर व रैंक)</h3>
                         <p class="section-desc">इस कक्षा में किस विषय का टेस्ट हुआ है — मार्क्स भरें या नया टेस्ट पेपर जोड़ें (Top 3 / 75%+ छात्रों का नाम Blink करेगा ✨)</p>
                     </div>
-                    <button type="button" class="btn btn-amber btn-sm" onclick="openAddTestPaperModal(currentSelectedClass)">+ Add Test Paper (Class <span class="dyn-cls-lbl">7th</span>)</button>
+                    onclick="openAddTestPaperModal(window.currentSelectedClass || '7th')"
+
                 </div>
                 <div id="classWiseTestPapersContainer" class="cards-grid"></div>
             </div>
@@ -2044,6 +2046,8 @@ if (resetBtn) {
             };
 
             window.openClassView = function (cls, preWing, preSec) {
+                window.currentSelectedClass = currentSelectedClass;
+
                 currentSelectedClass = cls;
                 currentClassWingFilter = preWing || (currentHomeWingFilter !== 'all' ? currentHomeWingFilter : 'all');
                 currentClassSectionFilter = preSec || 'all';
@@ -2879,6 +2883,8 @@ if (resetBtn) {
             window.closeModal = function (id) { var el = document.getElementById(id); if (el) el.classList.add('hidden'); };
 
             window.renderStudentList = renderStudentList;
+            window.currentSelectedClass = currentSelectedClass;
+
             window.renderTeacherList = renderTeacherList;
             window.renderAttendanceView = renderAttendanceView;
             window.renderBulkRemindersView = renderBulkRemindersView;

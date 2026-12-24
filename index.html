@@ -1537,13 +1537,8 @@
                 });
             }
             window.pushDataToCloudNow = pushDataToCloudNow;
-                                       function pullDataFromCloudOnLoad() {
-                var isCleanModeUrl = new URLSearchParams(window.location.search || '').get('mode') === 'clean';
-                if (isCleanModeUrl) {
-                    pushDataToCloudNow();
-                    return;
-                }
 
+            function pullDataFromCloudOnLoad() {
                 var room = getActiveSyncRoom();
                 fetch(FIREBASE_DB_URL + '/coaching_rooms/' + encodeURIComponent(room) + '.json?t=' + Date.now(), {
                     cache: 'no-store'
@@ -1658,12 +1653,9 @@
                     var role = (params.get('role') || '').trim().toLowerCase();
                     if (cName) appData.instituteName = cName;
                     if (room) appData.syncRoomId = room;
-                   if (mode === 'clean') {
-   if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
-    appData.students = []; appData.expenses = []; appData.attendance = {};
-    safeSetStorage('savitri_clean_init_' + (room || cName), '1');
-}
-
+                    if (mode === 'clean' && !safeGetStorage('savitri_clean_init_' + (room || cName))) {
+                        appData.students = []; appData.expenses = []; appData.attendance = {};
+                        safeSetStorage('savitri_clean_init_' + (room || cName), '1');
                     }
                     if (role === 'teacher') currentUserRole = 'teacher';
                 } catch (e) {}
@@ -1671,45 +1663,12 @@
             applyUrlClientPresetIfPresent();
 
             function applyRoleVisibility() {
-                         function applyRoleVisibility() {
                 var isTeacher = currentUserRole === 'teacher';
-                var urlParams = new URLSearchParams(window.location.search || '');
-                var isClientLink = urlParams.get('mode') === 'clean' || urlParams.has('client');
-
                 var adminEls = document.querySelectorAll('.admin-only-el');
                 for (var i = 0; i < adminEls.length; i++) {
                     if (isTeacher) adminEls[i].classList.add('hidden');
                     else adminEls[i].classList.remove('hidden');
                 }
-                var dashNav = document.getElementById('nav-dashboard');
-                if (dashNav) {
-                    if (isTeacher) dashNav.classList.add('hidden');
-                    else dashNav.classList.remove('hidden');
-                }
-
-                // Client link par Branding tab aur Reset 102 Demo button chhupayein
-                var brandingNav = document.getElementById('nav-whitelabel');
-                if (brandingNav) {
-                    if (isTeacher || isClientLink) brandingNav.classList.add('hidden');
-                    else brandingNav.classList.remove('hidden');
-                }
-                var resetBtn = document.querySelector('button[onclick="resetTo102DemoData()"]');
-                if (resetBtn) {
-                    if (isTeacher || isClientLink) resetBtn.classList.add('hidden');
-                    else resetBtn.classList.remove('hidden');
-                }
-
-                var roleBtn = document.getElementById('roleToggleBtn');
-                if (roleBtn) {
-                    roleBtn.textContent = isTeacher ? '👨‍🏫 Teacher Mode' : '🛡️ Admin Mode';
-                    roleBtn.className = isTeacher ? 'btn btn-amber btn-sm' : 'btn btn-purple btn-sm';
-                }
-                var roleLabel = document.getElementById('currentRoleLabelText');
-                if (roleLabel) {
-                    roleLabel.textContent = isTeacher ? 'Teacher Portal (सिर्फ Attendance, Routine & Test)' : 'Admin Portal (Full Access — Fees & Management)';
-                }
-            }
-
                 var dashNav = document.getElementById('nav-dashboard');
                 if (dashNav) {
                     if (isTeacher) dashNav.classList.add('hidden');

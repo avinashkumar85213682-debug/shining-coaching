@@ -1593,7 +1593,8 @@ if (!isCleanModeUrl && (!Array.isArray(appData.testPapers) || appData.testPapers
                     var raw = safeGetStorage(STORAGE_KEY);
                     if (raw) {
                         var parsed = JSON.parse(raw);
-                        if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) return parsed;
+                       if (parsed && typeof parsed === 'object') return parsed;
+
                     }
                 } catch (e) {}
                 var fresh = cloneData(DEFAULT_DATA);

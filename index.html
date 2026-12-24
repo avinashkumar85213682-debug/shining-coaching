@@ -1252,6 +1252,14 @@
                         <button type="button" class="btn btn-primary" onclick="unlockAdminRoleWithPin()">🔓 Admin Login</button>
                     </div>
                 </div>
+                <div style="border-top:1px solid var(--border-color); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+                    <label style="font-size:0.78rem; font-weight:800;">🔑 Admin Password / PIN बदलें:</label>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <input type="password" id="currentAdminPinInput" class="input-control" style="flex:1; min-width:110px; text-align:center; font-weight:700;" placeholder="Current PIN">
+                        <input type="password" id="newAdminPinInput" class="input-control" style="flex:1; min-width:110px; text-align:center; font-weight:700;" placeholder="New PIN (4+)">
+                        <button type="button" class="btn btn-amber btn-sm" onclick="changeAdminPin()">💾 Change PIN</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1699,6 +1707,8 @@ if (resetBtn) {
             window.toggleRoleSwitchModal = function () {
                 applyRoleVisibility();
                 document.getElementById('adminRolePinInput').value = '';
+                var cPin = document.getElementById('currentAdminPinInput'); if (cPin) cPin.value = '';
+                var nPin = document.getElementById('newAdminPinInput'); if (nPin) nPin.value = '';
                 window.openModal('roleSwitchModal');
             };
             window.activateTeacherMode = function () {
@@ -1710,15 +1720,35 @@ if (resetBtn) {
             };
             window.unlockAdminRoleWithPin = function () {
                 var entered = (document.getElementById('adminRolePinInput').value || '').trim();
-                if (entered === String(appData.adminPin || '1234') || entered === '1234') {
+                var savedPin = String(appData.adminPin || '1234');
+                if (entered === savedPin) {
                     currentUserRole = 'admin';
                     applyRoleVisibility();
                     window.closeModal('roleSwitchModal');
                     window.switchView('dashboard');
                     showToast('Admin Mode अनलॉक हो गया!', 'success');
                 } else {
-                    showToast('गलत Admin PIN! (Default: 1234)', 'error');
+                    showToast('गलत Admin PIN!', 'error');
                 }
+            };
+            window.changeAdminPin = function () {
+                var cur = (document.getElementById('currentAdminPinInput').value || '').trim();
+                var nextPin = (document.getElementById('newAdminPinInput').value || '').trim();
+                var savedPin = String(appData.adminPin || '1234');
+                if (cur !== savedPin) {
+                    showToast('Current Admin PIN गलत है!', 'error');
+                    return;
+                }
+                if (nextPin.length < 4) {
+                    showToast('नया PIN कम से कम 4 अंक/अक्षर का होना चाहिए!', 'error');
+                    return;
+                }
+                appData.adminPin = nextPin;
+                saveAppData();
+                document.getElementById('currentAdminPinInput').value = '';
+                document.getElementById('newAdminPinInput').value = '';
+                document.getElementById('adminRolePinInput').value = '';
+                showToast('Admin PIN सफलतापूर्वक बदल गया!', 'success');
             };
 
             window.switchView = function (viewName) {

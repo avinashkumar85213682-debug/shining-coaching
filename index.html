@@ -1351,96 +1351,11 @@
                 return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
             }
 
-            function buildInitial102Students() {
-                var boysNames = ["Aarav Kumar", "Rohan Das", "Aditya Raj", "Vikram Sinha", "Aman Yadav", "Vivek Mahto", "Abhishek Mishra", "Harsh Vardhan", "Rahul Ranjan", "Utkarsh Pandey", "Rishabh Raj", "Shubham Kumar", "Kunal Kishore", "Prince Raj", "Ayush Tiwari", "Gaurav Paswan", "Siddharth Verma"];
-                var girlsNames = ["Ananya Kumari", "Kavya Mishra", "Priya Sharma", "Neha Gupta", "Riya Kumari", "Sakshi Verma", "Kajal Kumari", "Nandini Singh", "Shreya Singh", "Divya Bharti", "Soni Kumari", "Anushka Sinha", "Pallavi Kumari", "Pragya Jha", "Nikita Kumari", "Pooja Kumari", "Swati Kumari"];
-                var fathers = ["Manoj Kumar", "Rakesh Singh", "Suresh Das", "Alok Verma", "Devendra Mishra", "Dinesh Sharma", "Santosh Prasad", "Anil Gupta", "Pankaj Sinha", "Mukesh Yadav", "Ramesh Verma", "Vinod Yadav", "Deepak Thakur", "Subhash Mahto", "Prakash Mishra", "Sanjay Kumar", "Ashok Ranjan"];
-                var list = [], idx = 1;
-                CLASSES.forEach(function (cls, cIdx) {
-                    var baseFee = 5000 + (cIdx * 1200);
-                    var rollPrefix = cls.replace('th', '');
-                    for (var i = 0; i < 17; i++) {
-                        var isGirl = i % 2 === 1;
-                        var gender = isGirl ? 'Girls' : 'Boys';
-                        var section = (i % 4 < 2) ? 'A' : 'B';
-                        var name = isGirl ? girlsNames[(i + cIdx) % girlsNames.length] : boysNames[(i + cIdx) % boysNames.length];
-                        var initials = name.split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase();
-                        var paid = (i % 3 === 0) ? baseFee : Math.round(baseFee * 0.6);
-                        var isTopper = (i === 0 || i === 1 || i === 2);
-                        list.push({
-                            id: 's' + idx, academicYear: '2026', name: name, gender: gender, section: section,
-                            className: cls, rollNo: rollPrefix + String(i + 1).padStart(2, '0'),
-                            fatherName: fathers[(i + cIdx) % fathers.length], motherName: 'Sunita Devi',
-                            mobile: '98765' + String(10000 + idx), schoolName: 'Savitri Model High School',
-                            address: 'Main Station Road, Ward ' + ((i % 10) + 1),
-                            totalFee: baseFee, paidFee: paid,
-                            photo: makeAvatarSVG(initials, isGirl ? '#fce7f3' : '#dbeafe', isGirl ? '#be185d' : '#1d4ed8'),
-                            examResults: [
-                                { testId: 'tp_' + cls + '_1', marks: isTopper ? (47 - i) : (32 + (i % 11)) },
-                                { testId: 'tp_' + cls + '_2', marks: isTopper ? (48 - i) : (30 + ((i * 2) % 13)) }
-                            ]
-                        });
-                        idx++;
-                    }
-                });
-                return list;
-            }
+            function buildInitial102Students() { return []; }
 
-            function buildInitial6DayRoutines() {
-                var activeDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                var planByClass = {
-                    '7th': [
-                        { time: 'Period 1 • 07:30 AM – 08:15 AM (45 Min)', subject: 'Mathematics', teacher: 'Mr. Alok Ranjan' },
-                        { time: 'Period 2 • 08:15 AM – 09:00 AM (45 Min)', subject: 'General Science', teacher: 'Dr. Kavita Singh' },
-                        { time: 'Period 3 • 09:00 AM – 09:45 AM (45 Min)', subject: 'English Grammar', teacher: 'Ms. Neha Kumari' }
-                    ],
-                    '8th': [
-                        { time: 'Period 1 • 07:30 AM – 08:15 AM (45 Min)', subject: 'Science & Tech', teacher: 'Dr. Kavita Singh' },
-                        { time: 'Period 2 • 08:15 AM – 09:00 AM (45 Min)', subject: 'Mathematics', teacher: 'Mr. Alok Ranjan' },
-                        { time: 'Period 3 • 09:00 AM – 09:45 AM (45 Min)', subject: 'Social Science', teacher: 'Mrs. Sunita Sharma' }
-                    ],
-                    '9th': [
-                        { time: 'Period 1 • 07:30 AM – 08:15 AM (45 Min)', subject: 'Mathematics', teacher: 'Prof. Rajesh Verma' },
-                        { time: 'Period 2 • 08:15 AM – 09:00 AM (45 Min)', subject: 'Physics', teacher: 'Mr. Saurabh Tiwari' },
-                        { time: 'Period 3 • 09:00 AM – 09:45 AM (45 Min)', subject: 'Chemistry', teacher: 'Dr. Kavita Singh' }
-                    ],
-                    '10th': [
-                        { time: 'Period 1 • 07:30 AM – 08:15 AM (45 Min)', subject: 'Board Maths', teacher: 'Prof. Rajesh Verma' },
-                        { time: 'Period 2 • 08:15 AM – 09:00 AM (45 Min)', subject: 'Board Science', teacher: 'Mr. Saurabh Tiwari' },
-                        { time: 'Period 3 • 09:00 AM – 09:45 AM (45 Min)', subject: 'English & SST', teacher: 'Ms. Neha Kumari' }
-                    ],
-                    '11th': [
-                        { time: 'Period 1 • 07:30 AM – 08:15 AM (45 Min)', subject: 'Physics (11th)', teacher: 'Mr. Saurabh Tiwari' },
-                        { time: 'Period 2 • 08:15 AM – 09:00 AM (45 Min)', subject: 'Chemistry (11th)', teacher: 'Dr. Kavita Singh' },
-                        { time: 'Period 3 • 09:00 AM – 09:45 AM (45 Min)', subject: 'Maths / Biology', teacher: 'Dr. Priya Nair' }
-                    ],
-                    '12th': [
-                        { time: 'Period 1 • 07:30 AM – 08:15 AM (45 Min)', subject: 'Calculus & Maths', teacher: 'Prof. Rajesh Verma' },
-                        { time: 'Period 2 • 08:15 AM – 09:00 AM (45 Min)', subject: 'Organic Chemistry', teacher: 'Dr. Kavita Singh' },
-                        { time: 'Period 3 • 09:00 AM – 09:45 AM (45 Min)', subject: 'Physics / Hindi-Eng', teacher: 'Mr. Vikash Pandey' }
-                    ]
-                };
-                var rows = [], rId = 1;
-                activeDays.forEach(function (day, dIdx) {
-                    CLASSES.forEach(function (cls) {
-                        var subjects = planByClass[cls];
-                        for (var p = 0; p < 3; p++) {
-                            var item = subjects[(p + dIdx) % 3];
-                            rows.push({ id: 'rt_' + (rId++), day: day, className: cls, time: subjects[p].time, subject: item.subject, teacher: item.teacher });
-                        }
-                    });
-                });
-                return rows;
-            }
+            function buildInitial6DayRoutines() { return []; }
 
-            function buildInitialTestPapers() {
-                var arr = [];
-                CLASSES.forEach(function (cls) {
-                    arr.push({ id: 'tp_' + cls + '_1', className: cls, subject: 'Mathematics', title: 'Monthly Unit Test - 01', date: '2026-11-10', maxMarks: 50 });
-                    arr.push({ id: 'tp_' + cls + '_2', className: cls, subject: 'Science', title: 'Monthly Unit Test - 02', date: '2026-11-25', maxMarks: 50 });
-                });
-                return arr;
-            }
+            function buildInitialTestPapers() { return []; }
 
             var DEFAULT_DATA = {
                 instituteName: "SAVITRI INSTITUTE",
@@ -2875,7 +2790,7 @@ if (resetBtn) {
                 copyTextFallback(msg);
                 window.open(rawPhone.length >= 10 ? ('https://wa.me/' + (rawPhone.length === 10 ? '91' + rawPhone : rawPhone) + '?text=' + encodeURIComponent(msg)) : ('https://wa.me/?text=' + encodeURIComponent(msg)), '_blank');
             };
-            window.resetTo102DemoData = function () { appData = cloneData(DEFAULT_DATA); saveAppData(); renderDashboard(); showToast('102 Demo Students & 8 Teachers restored!', 'success'); };
+            window.resetTo102DemoData = function () { appData = cloneData(DEFAULT_DATA); saveAppData(); renderDashboard(); showToast('Clean empty data reset done!', 'success'); };
             window.exportBackupJSON = function () { var a = document.createElement('a'); a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appData)); a.download = 'savitri_institute_backup.json'; a.click(); };
             window.importBackupJSON = function (event) {
                 var f = event.target.files && event.target.files[0]; if (!f) return;
@@ -2914,6 +2829,7 @@ if (resetBtn) {
     </script>
 </body>
 </html>
+
 
 
 

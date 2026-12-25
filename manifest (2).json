@@ -1,0 +1,17 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "SHINING CLASSES",
+  "orientation": "any",
+  "scope": "/SHINING CLASSES",
+  "short_name": "SHINING",
+  "start_url": "/SHINING CLASSESE",
+  "theme_color": "#1565c0",
+  "id": "SHINING CLASSES",
+  "description": "coaching classes",
+  "lang": "hi",
+  "categories": [
+    "education"
+  ]
+}
